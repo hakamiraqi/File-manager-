@@ -973,7 +973,7 @@ function uploadFromUrl() {
                                     <PencilIcon class="me-2 inline h-4 w-4" /> {{ t('action.rename', 'إعادة تسمية') }}
                                 </DropdownLink>
                                 <DropdownLink v-if="can.rename_folder" as="button" @click="appearanceTarget = folder">
-                                    <SwatchIcon class="me-2 inline h-4 w-4" /> {{ t('folder_look.menu', 'المظهر (لون، ثيم، شعار، غلاف)') }}
+                                    <SwatchIcon class="me-2 inline h-4 w-4" /> {{ t('folder_look.menu', 'المظهر والثيم') }}
                                 </DropdownLink>
                                 <DropdownLink v-if="can.move" as="button" @click="moveTarget = { ...folder, type: 'folder' }">
                                     <ArrowsRightLeftIcon class="me-2 inline h-4 w-4" /> {{ t('action.move', 'نقل') }}
