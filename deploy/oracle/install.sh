@@ -60,6 +60,8 @@ fi
 
 step "Docker"
 if ! command -v docker >/dev/null; then
+    # On first boot Ubuntu may still be updating itself; wait for it to free apt.
+    for i in $(seq 1 120); do sudo fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock >/dev/null 2>&1 || break; sleep 5; done
     curl -fsSL https://get.docker.com | sudo sh
 fi
 sudo systemctl enable --now docker >/dev/null 2>&1 || true
