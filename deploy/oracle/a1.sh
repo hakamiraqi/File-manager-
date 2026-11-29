@@ -16,12 +16,13 @@ existing=$(oci compute instance list -c "$C" --all --display-name "$NAME" 2>/dev
 [ -n "$existing" ] && { echo "Server $NAME already exists."; new=$existing; }
 
 if [ -z "${new:-}" ]; then
-    AD=$(oci iam availability-domain list -c "$C" --query 'data[0].name' --raw-output)
-    IMG=$(oci compute image list -c "$C" --operating-system "Canonical Ubuntu" --operating-system-version "24.04" \
-          --shape "$SHAPE" --sort-by TIMECREATED --sort-order DESC --all | jq -r '.data[0].id // empty')
+    AD=${AD:-$(oci iam availability-domain list -c "$C" --query 'data[0].name' --raw-output)}
+    IMG=${IMG:-$(oci compute image list -c "$C" --operating-system "Canonical Ubuntu" --operating-system-version "24.04" \
+          --shape "$SHAPE" --sort-by TIMECREATED --sort-order DESC --all | jq -r '.data[0].id // empty')}
     SUBNET="${SUBNET:-$(oci network subnet list -c "$C" --all | jq -r '[.data[] | select(."prohibit-public-ip-on-vnic"==false and ."lifecycle-state"=="AVAILABLE")][0].id // empty')}"
     [ -n "$IMG" ] && [ -n "$SUBNET" ] || { echo "No Ubuntu 24.04 image or public subnet found." >&2; exit 1; }
-    [ -f ~/.ssh/id_rsa ] || ssh-keygen -q -t rsa -b 4096 -N '' -f ~/.ssh/id_rsa
+    SSH_PUB="${SSH_PUB:-$HOME/.ssh/id_rsa.pub}"
+    [ -f "$SSH_PUB" ] || ssh-keygen -q -t rsa -b 4096 -N '' -f "${SSH_PUB%.pub}"
     cat > /tmp/masmari-a1-userdata.sh <<EOF
 #!/bin/bash
 su - ubuntu -c 'curl -fsSL https://raw.githubusercontent.com/$REPO/$SCRIPT_REF/deploy/oracle/install.sh -o masmari.sh && MASMARI_BG=1 bash masmari.sh > masmari-install.log 2>&1'
@@ -32,7 +33,7 @@ EOF
         out=$(oci --no-retry compute instance launch -c "$C" --availability-domain "$AD" --shape "$SHAPE" \
             --shape-config "{\"ocpus\":$OCPUS,\"memoryInGBs\":$MEM}" --boot-volume-size-in-gbs "$DISK" \
             --subnet-id "$SUBNET" --image-id "$IMG" --display-name "$NAME" --assign-public-ip true \
-            --ssh-authorized-keys-file ~/.ssh/id_rsa.pub --user-data-file /tmp/masmari-a1-userdata.sh 2>&1)
+            --ssh-authorized-keys-file "$SSH_PUB" --user-data-file /tmp/masmari-a1-userdata.sh 2>&1)
         new=$(jq -r '.data.id // empty' <<<"$out" 2>/dev/null)
         [ -n "$new" ] && break
         case "$out" in
