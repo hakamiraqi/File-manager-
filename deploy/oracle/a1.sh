@@ -29,7 +29,7 @@ EOF
     echo "Trying to create $NAME: ${OCPUS} OCPU / ${MEM} GB RAM / ${DISK} GB disk (every ${WAIT}s, up to $TRIES tries)"
     for i in $(seq 1 "$TRIES"); do
         echo "$(TZ=Asia/Baghdad date +%H:%M) try $i: asking Oracle..."
-        out=$(oci compute instance launch -c "$C" --availability-domain "$AD" --shape "$SHAPE" \
+        out=$(oci --no-retry compute instance launch -c "$C" --availability-domain "$AD" --shape "$SHAPE" \
             --shape-config "{\"ocpus\":$OCPUS,\"memoryInGBs\":$MEM}" --boot-volume-size-in-gbs "$DISK" \
             --subnet-id "$SUBNET" --image-id "$IMG" --display-name "$NAME" --assign-public-ip true \
             --ssh-authorized-keys-file ~/.ssh/id_rsa.pub --user-data-file /tmp/masmari-a1-userdata.sh 2>&1)
