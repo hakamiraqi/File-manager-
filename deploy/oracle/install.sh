@@ -100,6 +100,10 @@ echo "Caddy is running."
 step "Build and start the site (the first build is slow on a small server: up to an hour)"
 FILENEST_DOMAIN="$DOMAIN" CADDYFILE="$EDGE_DIR/Caddyfile" sh deploy/vps/deploy.sh
 
+step "Keep-alive (Oracle reclaims Always Free servers idle for 7 days: CPU and network under 20%)"
+(crontab -l 2>/dev/null | grep -v keepalive; echo '*/10 * * * * timeout 90 nice -n 19 sh -c "while :; do :; done" # keepalive') | crontab -
+echo "Added: 90 s of lowest-priority CPU every 10 min."
+
 step "Checking the site"
 ok=no
 for i in $(seq 1 40); do
