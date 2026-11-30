@@ -88,6 +88,7 @@ class HandleInertiaRequests extends Middleware
                 'customCss' => $settings['custom_css'] ?? '',
                 'locale' => $locale,
                 'locales' => \App\Support\Locales::active(),
+                'timezone' => \App\Support\LocalTime::zone(),
                 'guestAccessEnabled' => (bool) ($settings['guest_access_enabled'] ?? false),
                 // Which parts of the visitors' site are switched on.
                 'publicSite' => \App\Support\PublicSite::sections(),

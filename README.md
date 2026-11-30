@@ -49,7 +49,7 @@ Built from scratch on **Laravel 13, Inertia.js, Vue 3 and MySQL**. English and A
 
 | Software | Version |
 |---|---|
-| PHP | 8.3 or newer, with `pdo_mysql`, `mbstring`, `zip`, `gd` or `imagick`, `fileinfo`, `bcmath` |
+| PHP | 8.4 or newer, with `pdo_mysql`, `mbstring`, `zip`, `gd` or `imagick`, `fileinfo`, `bcmath` |
 | MySQL / MariaDB | MySQL 8.0+ or MariaDB 10.6+ |
 | Composer | 2.x |
 | Node.js | 18+ (only to rebuild the front end) |

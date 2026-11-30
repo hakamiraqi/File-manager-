@@ -233,7 +233,7 @@ HTML);
             $current['length'] += $block;
         }
         $parts[] = $current;
-        $m = ['id' => substr(sha1(json_encode($entries)), 0, 16), 'made' => now()->timezone('Asia/Baghdad')->format('Y-m-d H:i'), 'database' => $db, 'parts' => $parts];
+        $m = ['id' => substr(sha1(json_encode($entries)), 0, 16), 'made' => now()->timezone(\App\Support\LocalTime::zone())->format('Y-m-d H:i'), 'database' => $db, 'parts' => $parts];
         file_put_contents($file, json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         return $m;

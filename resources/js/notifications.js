@@ -39,10 +39,12 @@ export function kindLook(kind) {
 
 export function timeAgo(iso) {
     if (!iso) return '';
+    const lang = document.documentElement.lang || 'en';
     const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-    if (s < 60) return 'الآن';
-    if (s < 3600) return `قبل ${Math.floor(s / 60)} د`;
-    if (s < 86400) return `قبل ${Math.floor(s / 3600)} س`;
-    if (s < 7 * 86400) return `قبل ${Math.floor(s / 86400)} يوم`;
-    return new Date(iso).toLocaleDateString('ar-IQ', { timeZone: 'Asia/Baghdad', day: 'numeric', month: 'short' });
+    const rel = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
+    if (s < 60) return rel.format(0, 'second');
+    if (s < 3600) return rel.format(-Math.floor(s / 60), 'minute');
+    if (s < 86400) return rel.format(-Math.floor(s / 3600), 'hour');
+    if (s < 7 * 86400) return rel.format(-Math.floor(s / 86400), 'day');
+    return new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
 }

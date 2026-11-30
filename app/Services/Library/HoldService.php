@@ -136,6 +136,6 @@ class HoldService
 
         $hold->loadMissing('member', 'book');
         $this->notifier->notify($hold->member, 'hold_ready', 'كتابك المحجوز جاهز',
-            "كتاب \"{$hold->book?->title}\" جاهز للاستلام من المكتبة (النسخة {$copy->barcode}). يُحتفظ به {$hours} ساعة، حتى ".$hold->expires_at->timezone('Asia/Baghdad')->format('Y-m-d H:i').' بتوقيت بغداد.');
+            "كتاب \"{$hold->book?->title}\" جاهز للاستلام من المكتبة (النسخة {$copy->barcode}). يُحتفظ به {$hours} ساعة، حتى ".$hold->expires_at->timezone(\App\Support\LocalTime::zone())->format('Y-m-d H:i').' بتوقيت بغداد.');
     }
 }

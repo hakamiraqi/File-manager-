@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale, appTz } from '@/lib/locale';
 import { ref, computed } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -49,10 +50,10 @@ function setActive(user, active) {
     router.patch(route('admin.users.status', user.id), { is_active: active }, { preserveScroll: true, preserveState: true });
 }
 const total = computed(() => Object.values(props.roleCounts).reduce((a, b) => a + Number(b), 0));
-const nf = new Intl.NumberFormat('ar-IQ');
+const nf = new Intl.NumberFormat(uiLocale());
 function lastSeen(iso) {
     if (!iso) return t('admin.users.never', 'لم يدخل بعد');
-    return new Date(iso).toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    return new Date(iso).toLocaleString(uiLocale(), { timeZone: appTz(), day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 function openCreate() {

@@ -82,7 +82,7 @@ class LoanService
 
         ActivityLog::record('library.loan', "أعار \"{$copy->book?->title}\" ({$copy->barcode}) إلى {$member->name}");
         Notify::to($member->user, 'library', 'loan_issued', "استعرت «{$copy->book?->title}»",
-            'موعد الإرجاع: '.$loan->due_at->timezone('Asia/Baghdad')->format('Y-m-d'), route('library.my-loans', [], false));
+            'موعد الإرجاع: '.$loan->due_at->timezone(\App\Support\LocalTime::zone())->format('Y-m-d'), route('library.my-loans', [], false));
 
         return $loan->load('copy.book', 'member');
     }
@@ -161,7 +161,7 @@ class LoanService
     {
         ActivityLog::record('library.renew', "جدّد إعارة {$loan->copy->barcode} لـ {$loan->member->name}");
         Notify::to($loan->member->user, 'library', 'renewed', 'تم تجديد إعارة كتاب',
-            'موعد الإرجاع الجديد: '.$loan->due_at->timezone('Asia/Baghdad')->format('Y-m-d'), route('library.my-loans', [], false));
+            'موعد الإرجاع الجديد: '.$loan->due_at->timezone(\App\Support\LocalTime::zone())->format('Y-m-d'), route('library.my-loans', [], false));
 
         return $loan;
     }

@@ -52,7 +52,7 @@ class OcrController extends Controller
 
         // Load over the last 24 hours in 10-minute steps.
         $samples = OcrLoadSample::where('created_at', '>=', now()->subDay())->orderBy('id')->get();
-        $chart = $samples->groupBy(fn ($s) => $s->created_at->copy()->setTimezone(OcrSettings::TIMEZONE)->format('Y-m-d H:').str_pad((string) (intdiv($s->created_at->copy()->setTimezone(OcrSettings::TIMEZONE)->minute, 10) * 10), 2, '0', STR_PAD_LEFT))
+        $chart = $samples->groupBy(fn ($s) => $s->created_at->copy()->setTimezone(\App\Support\LocalTime::zone())->format('Y-m-d H:').str_pad((string) (intdiv($s->created_at->copy()->setTimezone(\App\Support\LocalTime::zone())->minute, 10) * 10), 2, '0', STR_PAD_LEFT))
             ->map(fn ($g, $k) => [
                 't' => substr($k, 11),
                 'cpu' => $g->whereNotNull('cpu')->avg('cpu') === null ? null : round($g->whereNotNull('cpu')->avg('cpu'), 1),
@@ -63,7 +63,7 @@ class OcrController extends Controller
             ])->values();
 
         $week = collect(range(6, 0))->map(function ($d) {
-            $day = now(OcrSettings::TIMEZONE)->subDays($d)->startOfDay();
+            $day = now(\App\Support\LocalTime::zone())->subDays($d)->startOfDay();
 
             return [
                 'day' => $day->toDateString(),

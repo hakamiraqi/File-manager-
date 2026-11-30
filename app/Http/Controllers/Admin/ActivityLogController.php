@@ -149,7 +149,7 @@ class ActivityLogController extends Controller
             fputcsv($out, ['التاريخ والوقت (بغداد)', 'المستخدم', 'الدور', 'النشاط', 'التفاصيل', 'العنوان IP']);
             foreach ($rows as $log) {
                 fputcsv($out, [
-                    $log->created_at?->timezone(StaffAnalytics::TZ)->format('Y-m-d H:i'),
+                    $log->created_at?->timezone(\App\Support\LocalTime::zone())->format('Y-m-d H:i'),
                     $log->user?->name ?? 'النظام / زائر',
                     $log->user?->role,
                     self::LABELS[$log->action] ?? $log->action,
@@ -158,7 +158,7 @@ class ActivityLogController extends Controller
                 ]);
             }
             fclose($out);
-        }, 'activity-'.now(StaffAnalytics::TZ)->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'activity-'.now(\App\Support\LocalTime::zone())->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function filters(Request $request): array

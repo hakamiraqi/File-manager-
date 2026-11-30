@@ -10,7 +10,6 @@ use Throwable;
 /** «أغلفة الكتب» settings (2026-11-12): when the automatic search runs and where it looks. */
 class CoverSettings
 {
-    public const TIMEZONE = 'Asia/Baghdad';
 
     public const DEFAULTS = [
         'covers_enabled' => '1',
@@ -83,7 +82,7 @@ class CoverSettings
     /** Inside the hours the search may run? A window past midnight belongs to the day it starts on. */
     public static function inWindow(?Carbon $now = null): bool
     {
-        $now = ($now ?? now())->copy()->setTimezone(self::TIMEZONE);
+        $now = ($now ?? now())->copy()->setTimezone(\App\Support\LocalTime::zone());
         $days = self::days();
         $start = self::minutes(self::get('covers_start'));
         $end = self::minutes(self::get('covers_end'));
@@ -103,7 +102,7 @@ class CoverSettings
 
     public static function nextStart(?Carbon $now = null): ?Carbon
     {
-        $t = ($now ?? now())->copy()->setTimezone(self::TIMEZONE)->second(0);
+        $t = ($now ?? now())->copy()->setTimezone(\App\Support\LocalTime::zone())->second(0);
         for ($i = 0; $i < 8 * 24 * 6; $i++) {
             $t->addMinutes(10);
             if (self::inWindow($t)) {

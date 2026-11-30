@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale } from '@/lib/locale';
 import { computed, ref } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -45,7 +46,7 @@ async function testKoha() {
     try {
         kohaTest.value = (await window.axios.post(route('library.manage.koha.test'))).data;
     } catch (e) {
-        kohaTest.value = { ok: false, message: e.response?.data?.message ?? 'تعذّر الاتصال.' };
+        kohaTest.value = { ok: false, message: e.response?.data?.message ?? t('library.koha.err_connect', 'Could not connect.') };
     } finally {
         kohaBusy.value = false;
     }
@@ -56,7 +57,7 @@ async function syncKoha(full = false) {
         kohaTest.value = { ok: true, message: (await window.axios.post(route('library.manage.koha.sync'), { full })).data.message };
         setTimeout(refreshKohaStatus, 15000);
     } catch (e) {
-        kohaTest.value = { ok: false, message: e.response?.data?.message ?? 'تعذّرت المزامنة.' };
+        kohaTest.value = { ok: false, message: e.response?.data?.message ?? t('library.koha.err_sync', 'Sync failed.') };
     } finally {
         kohaBusy.value = false;
     }
@@ -75,18 +76,18 @@ async function pushPending() {
         kohaTest.value = { ok: true, message: (await window.axios.post(route('library.manage.koha.push'))).data.message };
         setTimeout(refreshKohaStatus, 30000);
     } catch (e) {
-        kohaTest.value = { ok: false, message: e.response?.data?.message ?? 'تعذّر الإرسال.' };
+        kohaTest.value = { ok: false, message: e.response?.data?.message ?? t('library.koha.err_push', 'Sending failed.') };
     } finally {
         kohaBusy.value = false;
     }
 }
 const syncLine = computed(() => {
     const s = kohaSync.value;
-    if (!s?.at) return 'لم تجرِ مزامنة بعد.';
-    const when = new Date(s.at).toLocaleString('ar-IQ', { dateStyle: 'medium', timeStyle: 'short' });
-    if (s.error) return `آخر محاولة ${when}: فشلت — ${s.error}`;
+    if (!s?.at) return t('library.koha.never_synced', 'No sync yet.');
+    const when = new Date(s.at).toLocaleString(`${uiLocale()}-u-nu-latn`, { dateStyle: 'medium', timeStyle: 'short' });
+    if (s.error) return t('library.koha.sync_failed_at', 'Last attempt :when: failed. :error', { when, error: s.error });
     const c = s.counts ?? {};
-    return `آخر مزامنة ${when}: ${c.books ?? 0} كتاب، ${c.copies ?? 0} نسخة، ${c.loans ?? 0} إعارة، ${c.returned ?? 0} إرجاع، ${c.holds ?? 0} حجز، ${c.readers ?? 0} قارئ جديد.`;
+    return t('library.koha.sync_line', 'Last sync :when: :books books, :copies copies, :loans loans, :returned returns, :holds holds, :readers new readers.', { when, books: c.books ?? 0, copies: c.copies ?? 0, loans: c.loans ?? 0, returned: c.returned ?? 0, holds: c.holds ?? 0, readers: c.readers ?? 0 });
 });
 
 const form = useForm(JSON.parse(JSON.stringify(props.rules)));
@@ -123,9 +124,11 @@ const GENERAL = [
 
 function summary(type) {
     const r = form.types[type];
-    const fine = r.fine_per_day > 0 ? `وغرامة التأخير ${Number(r.fine_per_day).toLocaleString('en-US')} د.ع لكل يوم` : 'بدون غرامة تأخير';
-    const renew = r.renewals > 0 ? `ويمكنه التجديد ${r.renewals} ${r.renewals === 1 ? 'مرة' : 'مرات'}` : 'بدون تجديد';
-    return `يستعير حتى ${r.max_loans} ${r.max_loans === 1 ? 'كتاب' : 'كتب'} لمدة ${r.loan_days} يوم، ${renew}، ${fine}.`;
+    const fine = r.fine_per_day > 0
+        ? t('library.sum.fine', 'a late fine of :fine :cur per day', { fine: Number(r.fine_per_day).toLocaleString('en-US'), cur: t('library.unit.iqd', 'IQD') })
+        : t('library.sum.no_fine', 'no late fine');
+    const renew = r.renewals > 0 ? t('library.sum.renew', 'can renew :n time(s)', { n: r.renewals }) : t('library.sum.no_renew', 'no renewals');
+    return t('library.sum.line', 'Borrows up to :max book(s) for :days days, :renew, :fine.', { max: r.max_loans, days: r.loan_days, renew, fine });
 }
 
 const holidaysByMonth = computed(() => {
@@ -136,8 +139,8 @@ const holidaysByMonth = computed(() => {
     }
     return groups;
 });
-const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
-const monthLabel = (key) => `${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
+const monthName = (y, m) => new Date(Number(y), Number(m) - 1, 1).toLocaleDateString(`${uiLocale()}-u-nu-latn`, { month: 'long', year: 'numeric' });
+const monthLabel = (key) => monthName(key.slice(0, 4), key.slice(5, 7));
 </script>
 
 <template>

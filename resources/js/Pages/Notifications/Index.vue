@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale, appTz } from '@/lib/locale';
 // All notifications, grouped by day, with filters (2026-11-05, by request).
 import { computed } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
@@ -20,11 +21,11 @@ const FILTERS = computed(() => [
     ['account', t('notifications.cat_account', 'الحساب')],
 ].filter(([k]) => k === 'all' || k === 'unread' || props.counts[k] > 0));
 
-const dayKey = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Baghdad' });
+const dayKey = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: appTz() });
 const today = dayKey(new Date().toISOString());
 const yesterday = dayKey(new Date(Date.now() - 86400000).toISOString());
 const dayLabel = (k) => (k === today ? t('time.today', 'اليوم') : k === yesterday ? t('time.yesterday', 'أمس')
-    : new Date(`${k}T12:00:00`).toLocaleDateString('ar-IQ', { weekday: 'long', day: 'numeric', month: 'long' }));
+    : new Date(`${k}T12:00:00`).toLocaleDateString(uiLocale(), { weekday: 'long', day: 'numeric', month: 'long' }));
 
 const groups = computed(() => {
     const out = [];

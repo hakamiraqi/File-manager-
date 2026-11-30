@@ -12,7 +12,6 @@ use Illuminate\Support\Carbon;
  */
 class OcrSettings
 {
-    public const TIMEZONE = 'Asia/Baghdad';
 
     public const DEFAULTS = [
         'ocr_enabled' => '1',
@@ -67,7 +66,7 @@ class OcrSettings
      */
     public static function inWindow(?Carbon $now = null): bool
     {
-        $now = ($now ?? now())->copy()->setTimezone(self::TIMEZONE);
+        $now = ($now ?? now())->copy()->setTimezone(\App\Support\LocalTime::zone());
         if (in_array($now->dayOfWeek, self::days('ocr_all_day_days'), true)) {
             return true;
         }
@@ -97,7 +96,7 @@ class OcrSettings
     /** The next time the window opens, for the status card. */
     public static function nextStart(?Carbon $now = null): ?Carbon
     {
-        $t = ($now ?? now())->copy()->setTimezone(self::TIMEZONE)->second(0);
+        $t = ($now ?? now())->copy()->setTimezone(\App\Support\LocalTime::zone())->second(0);
         $t->minute(intdiv($t->minute, 15) * 15)->addMinutes(15);
         for ($i = 0; $i < 8 * 24 * 4; $i++, $t->addMinutes(15)) {
             if (self::inWindow($t)) {

@@ -15,12 +15,14 @@ import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 // The site name from the admin settings (meta tag in app.blade.php), never the framework's name.
-const appName = () => document.querySelector('meta[name="app-name"]')?.content || import.meta.env.VITE_APP_NAME || 'مسماري';
+const appName = () => document.querySelector('meta[name="app-name"]')?.content || import.meta.env.VITE_APP_NAME || 'Masmari';
 const RTL_LOCALES = ['ar'];
 
 function applyDirection(page) {
-    const locale = page.props.auth?.user?.locale ?? page.props.appSettings?.locale ?? 'ar';
+    const locale = page.props.auth?.user?.locale ?? page.props.appSettings?.locale ?? 'en';
     document.documentElement.lang = locale;
+    // Local time zone of this installation (lib/locale.js reads it for dates).
+    if (page.props.appSettings?.timezone) document.documentElement.dataset.tz = page.props.appSettings.timezone;
     const dir = page.props.appSettings?.locales?.[locale]?.dir;
     document.documentElement.dir = dir ?? (RTL_LOCALES.includes(locale) ? 'rtl' : 'ltr');
 }

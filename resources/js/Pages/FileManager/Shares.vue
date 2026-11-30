@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale } from '@/lib/locale';
 import { ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -48,7 +49,7 @@ function revoke(share) {
                         <p class="truncate font-medium text-gray-700 dark:text-gray-200">{{ share.shareable?.name ?? t('share.deleted_item', 'عنصر محذوف') }}</p>
                         <p class="flex items-center gap-2 text-xs text-gray-400">
                             <LockClosedIcon v-if="share.password" class="h-3 w-3" />
-                            <span v-if="share.expires_at">{{ t('share.expires_at', 'ينتهي: :date', { date: new Date(share.expires_at).toLocaleString('ar') }) }}</span>
+                            <span v-if="share.expires_at">{{ t('share.expires_at', 'ينتهي: :date', { date: new Date(share.expires_at).toLocaleString(uiLocale()) }) }}</span>
                             <span v-else>{{ t('share.no_expiry', 'بدون تاريخ انتهاء') }}</span>
                             · {{ t('share.downloads', 'تنزيلات: :count', { count: share.download_count }) }}<span v-if="share.max_downloads">/{{ share.max_downloads }}</span>
                         </p>

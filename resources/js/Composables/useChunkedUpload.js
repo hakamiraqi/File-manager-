@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { useTrans } from '@/Composables/useTrans';
 
 const STORAGE_KEY = 'filenest_pending_uploads';
 
@@ -50,6 +51,7 @@ export function isZipName(name) {
 }
 
 export function useChunkedUpload({ onUploaded } = {}) {
+    const { t } = useTrans();
     const uploads = reactive([]);
 
     // Snapshot of unfinished uploads left behind by a previous page load,
@@ -143,7 +145,7 @@ export function useChunkedUpload({ onUploaded } = {}) {
         } catch (e) {
             if (entry.status === 'paused' || entry.status === 'cancelled') return;
             entry.status = 'error';
-            entry.error = e.response?.data?.message ?? 'فشل رفع الملف. اضغط استئناف للمحاولة مجدداً.';
+            entry.error = e.response?.data?.message ?? t('upload.failed_retry', 'Upload failed. Press resume to try again.');
         }
     }
 

@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\DB;
  */
 class StaffAnalytics
 {
-    public const TZ = 'Asia/Baghdad';
 
     /** Activity categories → the logged actions that count towards them. */
     public const CATEGORIES = [
@@ -69,7 +68,7 @@ class StaffAnalytics
      */
     public function period(string $preset, ?string $from = null, ?string $to = null): array
     {
-        $now = CarbonImmutable::now(self::TZ);
+        $now = CarbonImmutable::now(\App\Support\LocalTime::zone());
         $today = $now->startOfDay();
         // The Iraqi working week starts on Saturday.
         $weekStart = $today->subDays(($today->dayOfWeek + 1) % 7);
@@ -125,8 +124,8 @@ class StaffAnalytics
     private function customRange(?string $from, ?string $to, CarbonImmutable $today): array
     {
         try {
-            $start = $from ? CarbonImmutable::parse($from, self::TZ)->startOfDay() : $today->subDays(29);
-            $end = $to ? CarbonImmutable::parse($to, self::TZ)->startOfDay()->addDay() : $today->addDay();
+            $start = $from ? CarbonImmutable::parse($from, \App\Support\LocalTime::zone())->startOfDay() : $today->subDays(29);
+            $end = $to ? CarbonImmutable::parse($to, \App\Support\LocalTime::zone())->startOfDay()->addDay() : $today->addDay();
         } catch (\Throwable) {
             return [$today->subDays(29), $today->addDay()];
         }
@@ -165,7 +164,7 @@ class StaffAnalytics
             ->groupBy('hour', 'user_id', 'action')
             ->get()
             ->map(function ($row) {
-                $at = CarbonImmutable::createFromFormat('Y-m-d H', $row->hour, 'UTC')->setTimezone(self::TZ);
+                $at = CarbonImmutable::createFromFormat('Y-m-d H', $row->hour, 'UTC')->setTimezone(\App\Support\LocalTime::zone());
 
                 return (object) [
                     'at' => $at,

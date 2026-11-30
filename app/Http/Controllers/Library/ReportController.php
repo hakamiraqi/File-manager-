@@ -18,7 +18,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Library numbers for a period: activity by month, most borrowed, readers, sections, fines, losses. */
 class ReportController extends Controller
 {
-    private const TZ = 'Asia/Baghdad';
 
     public function index(Request $request): Response
     {
@@ -64,7 +63,7 @@ class ReportController extends Controller
         [$from, $to] = $this->period($request);
         $loans = $this->loansIn($from, $to)->with(['copy.book:id,title,authors,section_id', 'member:id,name,type,card_number'])->orderBy('issued_at')->get();
         $paths = collect(LibrarySection::options())->pluck('path', 'id');
-        $date = fn ($d) => $d ? $d->copy()->timezone(self::TZ)->format('Y-m-d H:i') : '';
+        $date = fn ($d) => $d ? $d->copy()->timezone(\App\Support\LocalTime::zone())->format('Y-m-d H:i') : '';
 
         return response()->streamDownload(function () use ($loans, $paths, $date) {
             $out = fopen('php://output', 'w');
@@ -86,8 +85,8 @@ class ReportController extends Controller
     private function period(Request $request): array
     {
         $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
-        $to = $request->filled('to') ? CarbonImmutable::parse($request->input('to'), self::TZ) : CarbonImmutable::now(self::TZ);
-        $from = $request->filled('from') ? CarbonImmutable::parse($request->input('from'), self::TZ) : $to->subMonths(11)->startOfMonth();
+        $to = $request->filled('to') ? CarbonImmutable::parse($request->input('to'), \App\Support\LocalTime::zone()) : CarbonImmutable::now(\App\Support\LocalTime::zone());
+        $from = $request->filled('from') ? CarbonImmutable::parse($request->input('from'), \App\Support\LocalTime::zone()) : $to->subMonths(11)->startOfMonth();
         if ($from->gt($to)) {
             [$from, $to] = [$to, $from];
         }
@@ -107,7 +106,7 @@ class ReportController extends Controller
         for ($m = $from->startOfMonth(); $m->lte($to) && count($months) < 36; $m = $m->addMonth()) {
             $months[$m->format('Y-m')] = ['month' => $m->format('Y-m'), 'loans' => 0, 'returns' => 0];
         }
-        $bucket = fn ($d) => \Illuminate\Support\Carbon::parse($d)->timezone(self::TZ)->format('Y-m');
+        $bucket = fn ($d) => \Illuminate\Support\Carbon::parse($d)->timezone(\App\Support\LocalTime::zone())->format('Y-m');
 
         foreach ($this->loansIn($from, $to)->pluck('issued_at') as $d) {
             isset($months[$bucket($d)]) && $months[$bucket($d)]['loans']++;

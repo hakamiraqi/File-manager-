@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale } from '@/lib/locale';
 import UserAvatar from '@/Components/UserAvatar.vue';
 import { Head } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -26,7 +27,7 @@ const cards = [
     { label: () => t('admin.dashboard.shares', 'روابط المشاركة'), value: (s) => s.shares, icon: ShareIcon },
 ];
 
-const rtf = new Intl.RelativeTimeFormat('ar', { numeric: 'auto' });
+const rtf = new Intl.RelativeTimeFormat(uiLocale(), { numeric: 'auto' });
 function ago(iso) {
     const s = (new Date(iso) - Date.now()) / 1000;
     const steps = [[60, 'second'], [3600, 'minute'], [86400, 'hour'], [604800, 'day'], [Infinity, 'week']];
