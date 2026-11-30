@@ -1,0 +1,68 @@
+name: Release package
+
+# Builds the zip a buyer downloads: the app with its PHP packages and the
+# compiled front end already inside, so it installs from the browser with no
+# terminal. Run it by hand (Actions → Release package → Run workflow) or push
+# a tag like v1.0.0. The zip is attached to the run as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version shown in the file name, e.g. 1.0.0'
+        required: true
+        default: '1.0.0'
+  push:
+    tags: ['v*']
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip, gd, intl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Version
+        id: v
+        run: |
+          v="${{ github.event.inputs.version }}"
+          [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress --no-scripts
+          npm ci --no-audit --no-fund
+          npx vite build
+          npx vite build -c vite.offline-map.config.js || true
+      - name: Assemble
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          out="dist/masmari-$v"
+          mkdir -p "$out"
+          # What a web server needs, nothing from development.
+          rsync -a ./ "$out/masmari/" \
+            --exclude '.git' --exclude '.github' --exclude 'node_modules' --exclude 'tests' \
+            --exclude 'mobile' --exclude 'offline' --exclude 'deploy' --exclude 'dist' \
+            --exclude 'AGENTS.md' --exclude 'CLAUDE.md' --exclude 'phpunit.xml' \
+            --exclude '.env' --exclude 'storage/logs/*.log' --exclude 'storage/app/installed' \
+            --exclude 'database/database.sqlite' --exclude 'public/storage' --exclude 'public/hot'
+          cp .env.example "$out/masmari/.env"
+          # For shared hosting where the web root cannot point at public/:
+          # send every request into public/, so .env and the code stay unreachable.
+          printf '%s\n' '<IfModule mod_rewrite.c>' '    RewriteEngine On' '    RewriteRule ^(.*)$ public/$1 [L]' '</IfModule>' > "$out/masmari/.htaccess"
+          sed -i 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/; s/^APP_LOCALE=.*/APP_LOCALE=en/' "$out/masmari/.env"
+          mkdir -p "$out/documentation"
+          cp README.md "$out/documentation/README.md"
+          cp docs/README.ar.md "$out/documentation/README.ar.md"
+          cd dist && zip -qr "masmari-$v.zip" "masmari-$v"
+          ls -lh "masmari-$v.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: masmari-${{ steps.v.outputs.version }}
+          path: dist/masmari-${{ steps.v.outputs.version }}.zip
+          retention-days: 30
