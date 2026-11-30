@@ -28,9 +28,9 @@
         ul.req li:first-child { border-top: 0; }
         .ok { color: var(--ok); } .bad { color: var(--red); font-weight: 600; }
         label { display: block; font-size: .85rem; margin: 12px 0 6px; }
-        input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 1rem; }
+        input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 1rem; }
         input.ltr { direction: ltr; }
-        .row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
+        .row { display: grid; grid-template-columns: 1fr 120px; gap: 10px; }
         .btn { display: block; margin-top: 20px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 1rem; cursor: pointer; text-align: center; text-decoration: none; }
         .btn[disabled] { opacity: .5; cursor: not-allowed; }
         .error { color: var(--red); font-size: .85rem; margin-top: 10px; word-break: break-word; }
@@ -84,6 +84,16 @@
         <form method="POST" action="/install/admin">
             @csrf
             <label for="site_name">{{ __('Site name') }}</label><input id="site_name" name="site_name" value="{{ old('site_name', __('Masmari')) }}" required>
+            <div class="row">
+                <div><label for="timezone">{{ __('Time zone') }}</label>
+                    <select id="timezone" name="timezone" class="ltr">
+                        @foreach (timezone_identifiers_list() as $zone)<option value="{{ $zone }}" @selected(old('timezone', 'UTC') === $zone)>{{ $zone }}</option>@endforeach
+                    </select></div>
+                <div><label for="currency">{{ __('Currency (for library fines)') }}</label><input class="ltr" id="currency" name="currency" value="{{ old('currency', 'USD') }}" maxlength="3" required style="text-transform:uppercase"></div>
+            </div>
+            @unless (old('timezone'))
+                <script>try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; const s = document.getElementById('timezone'); if (z && [...s.options].some(o => o.value === z)) s.value = z; } catch (e) {}</script>
+            @endunless
             <label for="name">{{ __('Your name') }}</label><input id="name" name="name" value="{{ old('name') }}" required>
             <label for="email">{{ __('Email') }}</label><input class="ltr" id="email" name="email" type="email" value="{{ old('email') }}" required>
             <label for="pw">{{ __('Password') }}</label><input class="ltr" id="pw" name="password" type="password" required minlength="8" autocomplete="new-password">

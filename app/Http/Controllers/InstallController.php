@@ -137,7 +137,11 @@ class InstallController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'password' => ['required', 'confirmed', Password::min(8)],
+            'timezone' => ['required', 'timezone:all'],
+            'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
         ]);
+
+        Installer::writeEnv(['MASMARI_TIMEZONE' => $data['timezone'], 'MASMARI_CURRENCY' => $data['currency']]);
 
         $locale = $this->locale($request);
 

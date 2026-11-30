@@ -778,5 +778,17 @@
     "Sign in with :email. Then add the scheduler to cron so OCR, reminders and clean-up run on time:": "ادخل بالحساب :email. ثم أضف المجدول إلى cron حتى تعمل قراءة النصوص والتذكيرات والتنظيف في وقتها:",
     "Go to sign in": "الذهاب لتسجيل الدخول",
     "Could not connect to the database: :error": "تعذّر الاتصال بقاعدة البيانات: :error",
-    "Setting up the database tables failed: :error": "فشل إنشاء جداول قاعدة البيانات: :error"
+    "Setting up the database tables failed: :error": "فشل إنشاء جداول قاعدة البيانات: :error",
+    "The licence is activated on this site.": "تم تفعيل الترخيص على هذا الموقع.",
+    "The licence is removed from this site. You can now activate it on another site.": "أُزيل الترخيص من هذا الموقع. يمكنك الآن تفعيله على موقع آخر.",
+    "No licence server is configured.": "لم يُضبط خادم التراخيص.",
+    "Could not reach the licence server. Check the internet connection and try again.": "تعذّر الوصول إلى خادم التراخيص. تحقق من الاتصال بالإنترنت وحاول مجدداً.",
+    "The licence check is unavailable right now. Try again later.": "التحقق من الترخيص غير متاح حالياً. حاول لاحقاً.",
+    "The site address is not valid.": "عنوان الموقع غير صالح.",
+    "This purchase code is already active on :domain. Deactivate it there first.": "كود الشراء هذا مفعّل على :domain. ألغِ تفعيله هناك أولاً.",
+    "This is not a valid purchase code.": "هذا ليس كود شراء صالحاً.",
+    "This purchase code was not found.": "لم يُعثر على كود الشراء هذا.",
+    "This purchase code is for another item.": "كود الشراء هذا لمنتج آخر.",
+    "Time zone": "المنطقة الزمنية",
+    "Currency (for library fines)": "العملة (لغرامات المكتبة)"
 }

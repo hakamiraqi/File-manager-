@@ -44,6 +44,10 @@ class HandleInertiaRequests extends Middleware
                 'twoFactorEnabled' => $user?->hasEnabledTwoFactorAuthentication() ?? false,
             ],
             // The bell counter in the top bar.
+            // Envato licence state, for the admin menu and the reminder banner.
+            'license' => fn () => $user?->hasAdminCapability('can_manage_settings') && \App\Support\License::applies()
+                ? \Illuminate\Support\Arr::only(\App\Support\License::status(), ['applies', 'activated'])
+                : null,
             'notificationsUnread' => fn () => \App\Models\UserNotification::unreadCount($user),
             // Bookmark state for every page that shows files (لمحفوظات).
             'savedIds' => fn () => $user && \Illuminate\Support\Facades\Schema::hasTable('saved_items') ? \App\Models\SavedItem::idsFor($user) : ['files' => [], 'folders' => []],

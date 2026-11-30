@@ -41,6 +41,10 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
         Route::post('/security/ip-rules', [SecurityController::class, 'storeIpRule'])->name('security.ip-rules.store');
         Route::delete('/security/ip-rules/{ipRule}', [SecurityController::class, 'destroyIpRule'])->name('security.ip-rules.destroy');
 
+        Route::get('/license', [\App\Http\Controllers\Admin\LicenseController::class, 'index'])->name('license.index');
+        Route::post('/license', [\App\Http\Controllers\Admin\LicenseController::class, 'store'])->middleware('throttle:10,1')->name('license.store');
+        Route::delete('/license', [\App\Http\Controllers\Admin\LicenseController::class, 'destroy'])->middleware('throttle:10,1')->name('license.destroy');
+
         Route::get('/mail', [MailController::class, 'index'])->name('mail.index');
         Route::post('/mail', [MailController::class, 'update'])->name('mail.update');
         Route::post('/mail/test', [MailController::class, 'sendTest'])->name('mail.test');

@@ -2261,5 +2261,20 @@
     "currency.USD": "$",
     "currency.EUR": "€",
     "currency.SAR": "ر.س",
-    "currency.AED": "د.إ"
+    "currency.AED": "د.إ",
+    "admin.nav.license": "الترخيص",
+    "license.title": "الترخيص",
+    "license.banner": "فعّل ترخيصك بكود الشراء من Envato لتحصل على التحديثات والدعم.",
+    "license.remove_confirm": "إزالة الترخيص من هذا الموقع؟ بعدها تقدر تفعّله على موقع آخر.",
+    "license.active": "ترخيصك مفعّل على هذا الموقع.",
+    "license.code": "كود الشراء",
+    "license.buyer": "المشتري",
+    "license.type": "نوع الترخيص",
+    "license.support": "الدعم حتى",
+    "license.remove": "إزالة الترخيص من هذا الموقع",
+    "license.enter": "أدخل كود الشراء من Envato",
+    "license.hint": "تجده في حسابك على Envato ضمن Downloads ثم «License certificate & purchase code». الكود الواحد يفعّل موقعاً حياً واحداً، والعناوين المحلية والتجريبية مجانية دائماً.",
+    "license.moved": "الترخيص المحفوظ يخص :domain. فعّله من جديد لهذا العنوان.",
+    "license.checking": "جارٍ التحقق…",
+    "license.activate": "تفعيل"
 }

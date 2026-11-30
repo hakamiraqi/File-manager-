@@ -25,6 +25,7 @@ import {
     ChatBubbleLeftRightIcon,
     DocumentMagnifyingGlassIcon,
     BookOpenIcon,
+    KeyIcon,
 } from '@heroicons/vue/24/outline';
 
 const { t } = useTrans();
@@ -43,6 +44,7 @@ const nav = computed(() => [
     { label: t('admin.nav.ocr', 'التعرف على النصوص'), href: () => route('admin.ocr.index'), icon: DocumentMagnifyingGlassIcon, active: () => route().current('admin.ocr.*'), show: admin.value.settings },
     { label: t('admin.nav.covers', 'أغلفة الكتب'), href: () => route('admin.covers.index'), icon: BookOpenIcon, active: () => route().current('admin.covers.*'), show: admin.value.settings },
     { label: t('admin.nav.mail', 'البريد الإلكتروني'), href: () => route('admin.mail.index'), icon: EnvelopeIcon, active: () => route().current('admin.mail.*'), show: admin.value.settings },
+    { label: t('admin.nav.license', 'License'), href: () => route('admin.license.index'), icon: KeyIcon, active: () => route().current('admin.license.*'), show: admin.value.settings && !!page.props.license?.applies },
     { label: t('admin.nav.analytics', 'التحليلات'), href: () => route('admin.analytics.index'), icon: ChartBarIcon, active: () => route().current('admin.analytics.*'), show: admin.value.statistics },
     { label: t('admin.nav.translations', 'الترجمات'), href: () => route('admin.translations.index'), icon: LanguageIcon, active: () => route().current('admin.translations.*'), show: admin.value.translations },
     { label: t('admin.nav.activity', 'سجل النشاطات'), href: () => route('admin.activity.index'), icon: ClipboardDocumentListIcon, active: () => route().current('admin.activity.*'), show: admin.value.statistics },
@@ -111,6 +113,12 @@ const nav = computed(() => [
             </header>
 
             <FlashMessages />
+
+            <Link
+                v-if="page.props.license?.applies && !page.props.license.activated && !route().current('admin.license.*')"
+                :href="route('admin.license.index')"
+                class="block border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+            >{{ t('license.banner', 'Activate your licence with your Envato purchase code to receive updates and support.') }}</Link>
 
             <main class="flex-1 overflow-y-auto">
                 <slot />

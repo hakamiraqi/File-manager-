@@ -50,7 +50,7 @@ class SettingController extends Controller
         $settings = array_merge(self::DEFAULTS, Setting::all_settings());
         // The AI key never goes back to the browser: only whether one is saved.
         $settings['ai_api_key_set'] = filled($settings['ai_api_key'] ?? null);
-        unset($settings['ai_api_key']);
+        unset($settings['ai_api_key'], $settings['license_code']);
 
         return Inertia::render('Admin/Settings', [
             'settings' => $settings,

@@ -2257,5 +2257,20 @@
     "theme.plain-clay": "Mesopotamian clay",
     "theme.plain-night": "Night",
     "theme.plain-archive": "Official archive",
-    "currency.IQD": "IQD"
+    "currency.IQD": "IQD",
+    "admin.nav.license": "License",
+    "license.title": "License",
+    "license.banner": "Activate your licence with your Envato purchase code to receive updates and support.",
+    "license.remove_confirm": "Remove the licence from this site? You can then activate it on another site.",
+    "license.active": "Your licence is active on this site.",
+    "license.code": "Purchase code",
+    "license.buyer": "Buyer",
+    "license.type": "Licence type",
+    "license.support": "Support until",
+    "license.remove": "Remove the licence from this site",
+    "license.enter": "Enter your Envato purchase code",
+    "license.hint": "You find it in your Envato account under Downloads, then “License certificate & purchase code”. One code activates one live site; local and test addresses are always free.",
+    "license.moved": "The saved licence belongs to :domain. Activate it again for this address.",
+    "license.checking": "Checking…",
+    "license.activate": "Activate"
 }

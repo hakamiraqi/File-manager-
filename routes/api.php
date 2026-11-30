@@ -312,3 +312,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         });
     });
 });
+
+// Licence server (answers only on the author's site, where an Envato token is set).
+Route::prefix('license')->middleware('throttle:20,1')->group(function () {
+    Route::post('/activate', [\App\Http\Controllers\Api\License\LicenseServerController::class, 'activate']);
+    Route::post('/deactivate', [\App\Http\Controllers\Api\License\LicenseServerController::class, 'deactivate']);
+});

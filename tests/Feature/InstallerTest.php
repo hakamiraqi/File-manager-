@@ -14,10 +14,14 @@ class InstallerTest extends TestCase
 
     private bool $hadMarker;
 
+    private ?string $env;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->hadMarker = is_file(Installer::markerPath());
+        // The installer writes .env; later tests must not see those values.
+        $this->env = is_file(base_path('.env')) ? file_get_contents(base_path('.env')) : null;
     }
 
     protected function tearDown(): void
@@ -25,6 +29,7 @@ class InstallerTest extends TestCase
         if (! $this->hadMarker) {
             @unlink(Installer::markerPath());
         }
+        $this->env === null ? @unlink(base_path('.env')) : file_put_contents(base_path('.env'), $this->env);
         Installer::flush();
         parent::tearDown();
     }
@@ -62,6 +67,8 @@ class InstallerTest extends TestCase
                 'email' => 'jane@example.com',
                 'password' => 'a-strong-pass-123',
                 'password_confirmation' => 'a-strong-pass-123',
+                'timezone' => 'Europe/Berlin',
+                'currency' => 'EUR',
             ])
             ->assertOk()
             ->assertSee('jane@example.com');
@@ -71,6 +78,7 @@ class InstallerTest extends TestCase
         $this->assertSame('admin', $admin->role);
         $this->assertSame('Acme Archive', Setting::get('site_name'));
         $this->assertFileExists(Installer::markerPath());
+        $this->assertStringContainsString('MASMARI_TIMEZONE=Europe/Berlin', file_get_contents(base_path('.env')));
     }
 
     public function test_env_values_are_written_and_quoted(): void
