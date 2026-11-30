@@ -31,7 +31,7 @@ class ShareController extends Controller
     public function store(Request $request): JsonResponse
     {
         if (! $request->user()->canPerform('share')) {
-            throw new AuthorizationException('لا تملك صلاحية مشاركة الملفات.');
+            throw new AuthorizationException(__('You do not have permission to share files.'));
         }
 
         $data = $request->validate([
@@ -60,7 +60,7 @@ class ShareController extends Controller
             'allow_download' => $data['allow_download'] ?? true,
         ]);
 
-        ActivityLog::record('share.created', "أنشأ رابط مشاركة لـ \"{$shareable->name}\"", $share);
+        ActivityLog::record('share.created', __('Created a share link for ":name"', ['name' => $shareable->name]), $share);
 
         return response()->json(['share' => new ShareResource($share->load('shareable'))], 201);
     }
@@ -99,9 +99,9 @@ class ShareController extends Controller
 
         $share->delete();
 
-        ActivityLog::record('share.revoked', 'ألغى رابط مشاركة');
+        ActivityLog::record('share.revoked', __('Revoked the share link'));
 
-        return response()->json(['message' => 'تم إلغاء رابط المشاركة.']);
+        return response()->json(['message' => __('Share link revoked.')]);
     }
 
     public function sendEmail(Request $request, Share $share): JsonResponse
@@ -125,9 +125,9 @@ class ShareController extends Controller
             $shareEmail->update(['sent_at' => now()]);
         }
 
-        ActivityLog::record('share.emailed', 'أرسل رابط مشاركة عبر البريد الإلكتروني إلى '.count($data['emails']).' مستلم');
+        ActivityLog::record('share.emailed', __('Emailed a share link to :n recipients', ['n' => count($data['emails'])]));
 
-        return response()->json(['message' => 'تم إرسال رابط المشاركة بالبريد الإلكتروني.']);
+        return response()->json(['message' => __('Share link sent by email.')]);
     }
 
     private function resolveShareable(Request $request, string $type, int $id): File|Folder

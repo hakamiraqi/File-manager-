@@ -78,9 +78,9 @@ class SecurityController extends Controller
 
         Setting::setMany($data);
 
-        ActivityLog::record('admin.security_updated', 'حدّث إعدادات الأمان وتسجيل الدخول الخارجي');
+        ActivityLog::record('admin.security_updated', __('Updated security and social login settings'));
 
-        return back()->with('success', 'تم حفظ إعدادات الأمان.');
+        return back()->with('success', __('Security settings saved.'));
     }
 
     public function storeIpRule(Request $request): RedirectResponse
@@ -94,9 +94,9 @@ class SecurityController extends Controller
         IpRule::create($data);
         \Illuminate\Support\Facades\Cache::forget('ip_rules');
 
-        ActivityLog::record('admin.ip_rule_added', "أضاف قاعدة IP: {$data['ip_or_cidr']}");
+        ActivityLog::record('admin.ip_rule_added', __('Added IP rule: :ip', ['ip' => $data['ip_or_cidr']]));
 
-        return back()->with('success', 'تمت إضافة القاعدة.');
+        return back()->with('success', __('Rule added.'));
     }
 
     public function destroyIpRule(IpRule $ipRule): RedirectResponse
@@ -104,8 +104,8 @@ class SecurityController extends Controller
         $ipRule->delete();
         \Illuminate\Support\Facades\Cache::forget('ip_rules');
 
-        ActivityLog::record('admin.ip_rule_removed', "حذف قاعدة IP: {$ipRule->ip_or_cidr}");
+        ActivityLog::record('admin.ip_rule_removed', __('Removed IP rule: :ip', ['ip' => $ipRule->ip_or_cidr]));
 
-        return back()->with('success', 'تم حذف القاعدة.');
+        return back()->with('success', __('Rule deleted.'));
     }
 }

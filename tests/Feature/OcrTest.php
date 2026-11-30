@@ -70,7 +70,7 @@ class OcrTest extends TestCase
     public function test_the_work_window_crosses_midnight_and_honours_days_off(): void
     {
         Setting::setMany(['ocr_days' => '0,1,2,3,4', 'ocr_start' => '15:00', 'ocr_end' => '07:00', 'ocr_all_day_days' => '5']);
-        $at = fn (string $t) => Carbon::parse($t, OcrSettings::TIMEZONE);
+        $at = fn (string $t) => Carbon::parse($t, \App\Support\LocalTime::zone());
 
         $this->assertFalse(OcrSettings::inWindow($at('2026-11-08 10:00'))); // Sunday morning, office hours
         $this->assertTrue(OcrSettings::inWindow($at('2026-11-08 16:00')));  // Sunday after work

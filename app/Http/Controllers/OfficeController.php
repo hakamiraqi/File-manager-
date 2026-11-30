@@ -36,8 +36,8 @@ class OfficeController extends Controller
     {
         $this->authorize('view', $file);
         abort_unless($request->user()->canPerform('view'), 403);
-        abort_unless($this->office->enabled(), 404, 'المحرر غير مفعّل على هذا الخادم.');
-        abort_unless($this->office->supports($file->extension), 422, 'هذا النوع من الملفات لا يُفتح في المحرر.');
+        abort_unless($this->office->enabled(), 404, __('The editor is not enabled on this server.'));
+        abort_unless($this->office->supports($file->extension), 422, __('This type of file does not open in the editor.'));
 
         return Inertia::render('Office/Editor', [
             'file' => ['id' => $file->id, 'name' => $file->name, 'folder_id' => $file->folder_id, 'extension' => $file->extension],
@@ -81,7 +81,7 @@ class OfficeController extends Controller
         try {
             $body = $this->fetch((string) $data['url']);
             $this->replaceContent($file, $body);
-            ActivityLog::record('file.updated', "عدّل الملف \"{$file->name}\" في المحرر", $file);
+            ActivityLog::record('file.updated', __('Edited file ":name" in the editor', ['name' => $file->name]), $file);
         } catch (Throwable $e) {
             Log::error("Office save failed for file {$file->id}: {$e->getMessage()}");
 
@@ -95,7 +95,7 @@ class OfficeController extends Controller
     public function create(Request $request, StorageQuotaService $quota): RedirectResponse|JsonResponse
     {
         $user = $request->user();
-        abort_unless($user->canPerform('upload'), 403, 'لا تملك صلاحية إنشاء الملفات.');
+        abort_unless($user->canPerform('upload'), 403, __('You do not have permission to create files.'));
         $data = $request->validate([
             'type' => ['required', 'in:'.implode(',', array_keys(OnlyOffice::NEW))],
             'name' => ['nullable', 'string', 'max:200'],
@@ -114,7 +114,7 @@ class OfficeController extends Controller
         $disk->makeDirectory((string) $user->id);
         copy($template, $disk->path($relative));
 
-        $default = ['docx' => 'مستند جديد', 'xlsx' => 'جدول جديد', 'pptx' => 'عرض تقديمي جديد'][$data['type']];
+        $default = ['docx' => __('New document'), 'xlsx' => __('New spreadsheet'), 'pptx' => __('New presentation')][$data['type']];
         $name = trim((string) ($data['name'] ?? '')) ?: $default;
         if (! str_ends_with(strtolower($name), '.'.$data['type'])) {
             $name .= '.'.$data['type'];
@@ -131,7 +131,7 @@ class OfficeController extends Controller
             'size' => $size,
         ]);
         $quota->increment($user, $size);
-        ActivityLog::record('file.uploaded', "أنشأ الملف \"{$file->name}\"", $file);
+        ActivityLog::record('file.uploaded', __('Created file ":name"', ['name' => $file->name]), $file);
 
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
             return response()->json(['file' => (new \App\Http\Resources\FileResource($file))->resolve($request)], 201);

@@ -165,7 +165,7 @@ class PdfTools
 
             return $out;
         }
-        throw new RuntimeException('«'.$file->name.'» ليس PDF ولا صورة ولا مستنداً مكتبياً.');
+        throw new RuntimeException(__('«:name» is not a PDF, an image or an office document.', ['name' => $file->name]));
     }
 
     public function pageCount(string $pdf): int
@@ -280,9 +280,9 @@ class PdfTools
         }
         if (! in_array($r->exitCode(), [0, 3], true)) {
             if (str_contains($r->errorOutput(), 'password')) {
-                throw new PdfToolException('كلمة المرور غير صحيحة.');
+                throw new PdfToolException(__('The password is incorrect.'));
             }
-            throw new PdfToolException('تعذّر فتح الملف: '.Str::limit(trim($r->errorOutput()), 200));
+            throw new PdfToolException(__('The file could not be opened: :error', ['error' => Str::limit(trim($r->errorOutput()), 200)]));
         }
     }
 
@@ -419,7 +419,7 @@ class PdfTools
             }
         }
         if (! $sizes) {
-            throw new PdfToolException('تعذّر قراءة صفحات الملف.');
+            throw new PdfToolException(__('The pages of the file could not be read.'));
         }
         ksort($sizes);
         $out = [];
@@ -439,11 +439,11 @@ class PdfTools
         $images = glob($prefix.'*.'.($format === 'jpg' ? 'jpg' : 'png')) ?: [];
         natsort($images);
         if (! $images) {
-            throw new PdfToolException('لم تُستخرج أي صورة من الملف.');
+            throw new PdfToolException(__('No image was extracted from the file.'));
         }
         $zip = new \ZipArchive;
         if ($zip->open($out, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new PdfToolException('تعذّر إنشاء ملف مضغوط.');
+            throw new PdfToolException(__('The zip file could not be created.'));
         }
         foreach (array_values($images) as $i => $img) {
             $zip->addFile($img, sprintf('page-%03d.%s', $i + 1, $format === 'jpg' ? 'jpg' : 'png'));
@@ -482,7 +482,7 @@ class PdfTools
                 return;
             }
         }
-        throw new PdfToolException('تعذّر تحويل «'.$file->name.'» إلى PDF على هذا الخادم.');
+        throw new PdfToolException(__('«:name» could not be converted to PDF on this server.', ['name' => $file->name]));
     }
 
     /** PDF to Word: the office editor's converter keeps the layout; otherwise the text, page by page. */
@@ -544,7 +544,7 @@ class PdfTools
                 }
                 [$file, $page] = [$blank, 1];
             } else {
-                $file = $sources[(int) ($p[2] ?? 0)] ?? throw new PdfToolException('ملف غير معروف في الترتيب.');
+                $file = $sources[(int) ($p[2] ?? 0)] ?? throw new PdfToolException(__('Unknown file in the order.'));
                 $page = $n;
             }
             $last = count($groups) - 1;
@@ -623,7 +623,7 @@ class PdfTools
                 return 'rewritten';
             }
         }
-        throw new PdfToolException('تعذّر إصلاح الملف؛ قد يكون تالفاً بشدة.');
+        throw new PdfToolException(__('The file could not be repaired; it may be badly damaged.'));
     }
 
     /** Every embedded picture, as it is stored in the file, in a zip. */
@@ -634,7 +634,7 @@ class PdfTools
         $images = array_values(array_filter(glob($prefix.'*') ?: [], 'is_file'));
         natsort($images);
         if (! $images) {
-            throw new PdfToolException('لا توجد صور داخل هذا الملف.');
+            throw new PdfToolException(__('There are no images in this file.'));
         }
         $zip = new \ZipArchive;
         $zip->open($out, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
@@ -736,7 +736,7 @@ class PdfTools
         $json = json_decode($this->run([$qpdf, '--json=2', '--json-key=pages', $pdf], 300));
         $objects = array_map(fn ($p) => $p->object, $json->pages ?? []);
         if (count($objects) !== $count) {
-            throw new PdfToolException('تعذّر قراءة صفحات الملف.');
+            throw new PdfToolException(__('The pages of the file could not be read.'));
         }
         $args = [$qpdf, '--json=2', '--json-key=qpdf'];
         foreach ($objects as $o) {
@@ -795,7 +795,7 @@ class PdfTools
                 unset($a, $b);
             }
             if ($nx1 - $nx0 < 36 || $ny1 - $ny0 < 36) {
-                throw new PdfToolException("الهوامش أكبر من الصفحة {$n}.");
+                throw new PdfToolException(__('The margins are larger than page :n.', ['n' => $n]));
             }
             $key = 'obj:'.$ref;
             $obj = $values->{$key};
@@ -807,7 +807,7 @@ class PdfTools
             @unlink($png);
         }
         if (! $done) {
-            throw new PdfToolException('لم تتغير أي صفحة (لا هوامش بيضاء يمكن قصها).');
+            throw new PdfToolException(__('No page changed (no white margins to crop).'));
         }
         $upd = $dir.'/crop.json';
         file_put_contents($upd, json_encode(['qpdf' => [$header, $changed]], JSON_UNESCAPED_SLASHES));
@@ -858,7 +858,7 @@ class PdfTools
             $prefix = $dir."/red-{$n}";
             $this->run([$this->need($this->pdftoppm(), 'pdftoppm'), '-r', (string) $dpi, '-png', '-singlefile', '-f', (string) $n, '-l', (string) $n, $pdf, $prefix], 600);
             $png = $prefix.'.png';
-            $im = @imagecreatefrompng($png) ?: throw new PdfToolException("تعذّر رسم الصفحة {$n}.");
+            $im = @imagecreatefrompng($png) ?: throw new PdfToolException(__('Page :n could not be rendered.', ['n' => $n]));
             $w = imagesx($im);
             $h = imagesy($im);
             $black = imagecolorallocate($im, 0, 0, 0);
@@ -887,7 +887,7 @@ class PdfTools
             $replaced[$n] = $page;
         }
         if (! $replaced) {
-            throw new PdfToolException('حدّد مناطق للإخفاء أولاً.');
+            throw new PdfToolException(__('Mark areas to redact first.'));
         }
         $args = [$this->need($this->qpdf(), 'qpdf'), '--empty', '--pages'];
         $from = 1;
@@ -936,15 +936,15 @@ class PdfTools
             if (! $rows) {
                 continue;
             }
-            $sheets['صفحة '.($i + 1)] = $rows;
+            $sheets[__('Page :n', ['n' => $i + 1])] = $rows;
             array_push($all, ...$rows);
             $all[] = [];
         }
         if (! $sheets) {
-            throw new PdfToolException('لا يوجد نص أو جداول في الملف؛ إن كان صوراً ممسوحة فانتظر حتى يقرأه التعرف على النصوص.');
+            throw new PdfToolException(__('The file has no text or tables; if it is scanned images, wait until text recognition reads it.'));
         }
         // Very long files: one sheet with every page, one after the other.
-        OfficeWriter::xlsx(count($sheets) > 200 ? ['الكل' => $all] : $sheets, $out);
+        OfficeWriter::xlsx(count($sheets) > 200 ? [__('All') => $all] : $sheets, $out);
 
         return min(count($sheets), 200);
     }
@@ -968,7 +968,7 @@ class PdfTools
     {
         $count = $this->pageCount($pdf);
         if ($count > 300) {
-            throw new PdfToolException('الملف أكثر من 300 صفحة؛ قسّمه أولاً.');
+            throw new PdfToolException(__('The file has more than 300 pages; split it first.'));
         }
         $prefix = $dir.'/slide';
         $this->run([$this->need($this->pdftoppm(), 'pdftoppm'), '-r', '144', '-jpeg', '-jpegopt', 'quality=85', $pdf, $prefix], 1800);
@@ -976,7 +976,7 @@ class PdfTools
         natsort($images);
         $images = array_values($images);
         if (! $images) {
-            throw new PdfToolException('تعذّر رسم صفحات الملف.');
+            throw new PdfToolException(__('The pages of the file could not be rendered.'));
         }
         [$w, $h] = getimagesize($images[0]) ?: [1, 1.414];
         $notes = [];
@@ -1024,9 +1024,9 @@ class PdfTools
         if (! in_array($r->exitCode(), $ok, true)) {
             $err = trim($r->errorOutput() ?: $r->output());
             if (str_contains($err, 'password') || str_contains($err, 'encrypted')) {
-                throw new PdfToolException('الملف محمي بكلمة مرور. أزل الحماية أولاً بأداة «إزالة كلمة المرور».');
+                throw new PdfToolException(__('The file is password-protected. Remove the protection first with the «Remove password» tool.'));
             }
-            throw new PdfToolException('تعذّر تنفيذ العملية: '.Str::limit($err, 200));
+            throw new PdfToolException(__('The operation failed: :error', ['error' => Str::limit($err, 200)]));
         }
 
         return $r->output();
@@ -1035,7 +1035,7 @@ class PdfTools
     private function need(?string $bin, string $name): string
     {
         if ($bin === null) {
-            throw new PdfToolException("هذه الأداة غير متوفرة على هذا الخادم ({$name}).");
+            throw new PdfToolException(__('This tool is not available on this server (:name).', ['name' => $name]));
         }
 
         return $bin;

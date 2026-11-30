@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale, appTz } from '@/lib/locale';
 // «أغلفة الكتب» (2026-11-12): the automatic cover search — its hours, its sources, and the covers found.
 import { computed, ref } from 'vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -56,7 +57,7 @@ const post = (name, data = {}) => router.post(route(name), data, { preserveScrol
 const remove = (f) => router.delete(route('admin.covers.remove', f.id), { preserveScroll: true });
 
 const last = computed(() => props.state.last);
-const fmt = (iso) => (iso ? new Date(iso).toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad', weekday: 'long', hour: '2-digit', minute: '2-digit' }) : '');
+const fmt = (iso) => (iso ? new Date(iso).toLocaleString(uiLocale(), { timeZone: appTz(), weekday: 'long', hour: '2-digit', minute: '2-digit' }) : '');
 const ago = (iso) => {
     if (!iso) return '';
     const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);

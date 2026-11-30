@@ -83,7 +83,7 @@ class SecurityController extends Controller
 
         Setting::setMany($data);
 
-        ActivityLog::record('admin.security_updated', 'حدّث إعدادات الأمان وتسجيل الدخول الخارجي');
+        ActivityLog::record('admin.security_updated', __('Updated security and social login settings'));
 
         return response()->json(['settings' => array_merge(self::DEFAULTS, Setting::visibleSettings())]);
     }
@@ -99,7 +99,7 @@ class SecurityController extends Controller
         $rule = IpRule::create($data);
         Cache::forget('ip_rules');
 
-        ActivityLog::record('admin.ip_rule_added', "أضاف قاعدة IP: {$data['ip_or_cidr']}");
+        ActivityLog::record('admin.ip_rule_added', __('Added IP rule: :ip', ['ip' => $data['ip_or_cidr']]));
 
         return response()->json(['ip_rule' => $rule], 201);
     }
@@ -109,8 +109,8 @@ class SecurityController extends Controller
         $ipRule->delete();
         Cache::forget('ip_rules');
 
-        ActivityLog::record('admin.ip_rule_removed', "حذف قاعدة IP: {$ipRule->ip_or_cidr}");
+        ActivityLog::record('admin.ip_rule_removed', __('Removed IP rule: :ip', ['ip' => $ipRule->ip_or_cidr]));
 
-        return response()->json(['message' => 'تم حذف القاعدة.']);
+        return response()->json(['message' => __('Rule deleted.')]);
     }
 }

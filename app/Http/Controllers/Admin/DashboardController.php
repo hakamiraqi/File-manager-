@@ -27,7 +27,7 @@ class DashboardController extends Controller
             'recentActivity' => ActivityLog::with('user:id,name,avatar_path')->latest('created_at')->latest('id')->limit(12)->get()
                 ->map(fn (ActivityLog $log) => [
                     'id' => $log->id,
-                    'label' => ActivityLogController::LABELS[$log->action] ?? $log->action,
+                    'label' => __(ActivityLogController::LABELS[$log->action] ?? $log->action),
                     'description' => $log->description,
                     'created_at' => $log->created_at?->toIso8601String(),
                     'user' => $log->user ? ['name' => $log->user->name, 'avatar_url' => $log->user->avatar_url] : null,

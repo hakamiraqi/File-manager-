@@ -748,15 +748,15 @@ const liveInk = ref(null); // { page, points }
 // Shapes and the areas to black out: dragged from one corner to the other.
 const liveShape = ref(null); // { page, kind, x1, y1, x2, y2 }
 const STAMPS = [
-    { text: 'موافق', color: '#16a34a' },
-    { text: 'مراجَع', color: '#2563eb' },
-    { text: 'سري', color: '#dc2626' },
-    { text: 'عاجل', color: '#ea580c' },
-    { text: 'مسودة', color: '#6b7280' },
-    { text: 'مرفوض', color: '#b91c1c' },
+    { text: t('pdf.stamp.approved', 'APPROVED'), color: '#16a34a' },
+    { text: t('pdf.stamp.reviewed', 'REVIEWED'), color: '#2563eb' },
+    { text: t('pdf.stamp.confidential', 'CONFIDENTIAL'), color: '#dc2626' },
+    { text: t('pdf.stamp.urgent', 'URGENT'), color: '#ea580c' },
+    { text: t('pdf.stamp.draft', 'DRAFT'), color: '#6b7280' },
+    { text: t('pdf.stamp.rejected', 'REJECTED'), color: '#b91c1c' },
     { text: 'APPROVED', color: '#16a34a' },
     { text: 'CONFIDENTIAL', color: '#dc2626' },
-];
+].filter((s, i, all) => all.findIndex((x) => x.text === s.text) === i);
 const stamp = ref(STAMPS[0]);
 const customStamp = ref('');
 function boxOf(sh) {

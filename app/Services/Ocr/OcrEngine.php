@@ -131,7 +131,7 @@ class OcrEngine
      */
     public function recognize(string $path, string $extension, string $languages, int $timeoutSeconds, int $maxPages = 300, ?string $quality = null, ?string $searchablePdf = null): array
     {
-        $bin = $this->tesseract() ?? throw new RuntimeException('برنامج التعرف على النصوص (Tesseract) غير مثبت.');
+        $bin = $this->tesseract() ?? throw new RuntimeException(__('The text recognition program (Tesseract) is not installed.'));
         $this->best = ($quality ?? OcrSettings::get('ocr_quality')) === 'best' ? $this->bestDir() : null;
         $this->pageLayer = null;
         $langs = $this->usableLanguages($languages);
@@ -141,7 +141,7 @@ class OcrEngine
             return ['text' => $this->tesseractRun($bin, $path, $langs, $deadline), 'pages' => 1];
         }
 
-        $pdftoppm = $this->pdftoppm() ?? throw new RuntimeException('برنامج تحويل صفحات PDF (pdftoppm) غير مثبت.');
+        $pdftoppm = $this->pdftoppm() ?? throw new RuntimeException(__('The PDF page converter (pdftoppm) is not installed.'));
         $work = storage_path('app/tmp/ocr-'.Str::random(16));
         Fs::ensureDirectoryExists($work);
         // A few pages at a time (2026-11-10): all 300 pages turned into pictures before reading
@@ -169,7 +169,7 @@ class OcrEngine
                     ->run([...$this->nice(), $pdftoppm, '-r', (string) $this->dpi, '-gray', '-png', '-f', (string) $first, '-l', (string) $to, $path, $work.'/p']);
                 if (! $r->successful()) {
                     if ($read === 0) {
-                        throw new RuntimeException('تعذر فتح ملف PDF: '.Str::limit(trim($r->errorOutput()), 200));
+                        throw new RuntimeException(__('The PDF file could not be opened: :error', ['error' => Str::limit(trim($r->errorOutput()), 200)]));
                     }
                     break;
                 }
@@ -275,12 +275,12 @@ class OcrEngine
         foreach (array_keys($images) as $i) {
             $r = $results[(string) $i];
             if (! $r->successful()) {
-                throw new RuntimeException('فشل التعرف: '.Str::limit(trim($r->errorOutput()), 200));
+                throw new RuntimeException(__('Recognition failed: :error', ['error' => Str::limit(trim($r->errorOutput()), 200)]));
             }
             $out[] = $this->pageText($images[$i], $r->output());
         }
         if (microtime(true) >= $deadline) {
-            throw new RuntimeException('تجاوز الوقت المسموح لهذا الملف.');
+            throw new RuntimeException(__('This file took longer than allowed.'));
         }
 
         return $out;
@@ -288,7 +288,7 @@ class OcrEngine
 
     private function isTimeout(\Throwable $e): bool
     {
-        return $e instanceof ProcessTimedOutException || str_contains($e->getMessage(), 'تجاوز الوقت');
+        return $e instanceof ProcessTimedOutException || str_contains($e->getMessage(), __('This file took longer than allowed.'));
     }
 
     /** Pages in a PDF (pdfinfo, beside pdftoppm), or null when it can't be told. */
@@ -320,7 +320,7 @@ class OcrEngine
             ->env(['OMP_THREAD_LIMIT' => '1'])
             ->run($this->tesseractCommand($bin, $image, $langs));
         if (! $r->successful()) {
-            throw new RuntimeException('فشل التعرف: '.Str::limit(trim($r->errorOutput()), 200));
+            throw new RuntimeException(__('Recognition failed: :error', ['error' => Str::limit(trim($r->errorOutput()), 200)]));
         }
 
         return $this->pageText($image, $r->output());
@@ -381,7 +381,7 @@ class OcrEngine
         $wanted = array_values(array_filter(array_map('trim', explode('+', $languages))));
         $ok = $installed === [] ? $wanted : array_values(array_intersect($wanted, $installed));
         if ($ok === []) {
-            throw new RuntimeException('لغات التعرف المطلوبة ('.$languages.') غير مثبتة.');
+            throw new RuntimeException(__('The recognition languages needed (:languages) are not installed.', ['languages' => $languages]));
         }
 
         return implode('+', $ok);
@@ -391,7 +391,7 @@ class OcrEngine
     {
         $left = (int) floor($deadline - microtime(true));
         if ($left < 1) {
-            throw new RuntimeException('تجاوز الوقت المسموح لهذا الملف.');
+            throw new RuntimeException(__('This file took longer than allowed.'));
         }
 
         return $left;

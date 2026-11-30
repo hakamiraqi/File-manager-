@@ -14,9 +14,9 @@
             })();
         </script>
 
-        <title inertia>{{ \App\Models\Setting::get('site_name', config('app.name', 'مسماري')) }}</title>
+        <title inertia>{{ \App\Models\Setting::get('site_name', config('app.name', 'Masmari')) }}</title>
 
-        <meta name="app-name" content="{{ \App\Models\Setting::get('site_name', config('app.name', 'مسماري')) }}">
+        <meta name="app-name" content="{{ \App\Models\Setting::get('site_name', config('app.name', 'Masmari')) }}">
         @if($logo = \App\Models\Setting::get('logo_path'))
             <link rel="icon" href="{{ asset('storage/'.$logo) }}">
         @else

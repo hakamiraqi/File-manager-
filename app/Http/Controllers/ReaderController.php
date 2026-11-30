@@ -27,7 +27,7 @@ class ReaderController extends Controller
         $this->authorize('view', $file);
         abort_unless($request->user()->canPerform('view'), 403);
         $src = $this->source($file, $office);
-        abort_if($src === null, 422, 'هذا النوع من الملفات لا يُفتح في القارئ.');
+        abort_if($src === null, 422, __('This type of file does not open in the reader.'));
 
         return Inertia::render('Reader/Show', [
             'file' => ['id' => $file->id, 'name' => $file->name, 'folder_id' => $file->folder_id, 'extension' => $file->extension],
@@ -70,7 +70,7 @@ class ReaderController extends Controller
             $data['annotations'] = array_values(array_filter((array) $request->input('annotations'), 'is_array'));
         }
         if (isset($data['annotations']) && strlen(json_encode($data['annotations'])) > self::MAX_ANNOTATIONS_BYTES) {
-            return response()->json(['message' => 'الملاحظات على هذا الملف كثيرة جداً.'], 422);
+            return response()->json(['message' => __('There are too many notes on this file.')], 422);
         }
         if (isset($data['bookmarks'])) {
             $data['bookmarks'] = collect($data['bookmarks'])->map(fn ($b) => ['page' => (int) $b['page'], 'title' => (string) ($b['title'] ?? '')])->unique('page')->sortBy('page')->values()->all();
@@ -87,7 +87,7 @@ class ReaderController extends Controller
             'strokes' => ['required', 'array', 'min:1', 'max:200'],
             'strokes.*' => ['array', 'max:4000'],
         ]);
-        abort_if(strlen(json_encode($data['strokes'])) > 300_000, 422, 'التوقيع كبير جداً.');
+        abort_if(strlen(json_encode($data['strokes'])) > 300_000, 422, __('The signature is too large.'));
         ReaderSignature::updateOrCreate(['user_id' => $request->user()->id], ['strokes' => $data['strokes']]);
 
         return response()->json(['saved' => true]);

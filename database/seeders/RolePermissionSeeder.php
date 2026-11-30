@@ -10,7 +10,7 @@ class RolePermissionSeeder extends Seeder
     /**
      * A sane, permissive-but-safe starting matrix: regular users get full
      * control of their own drive, editors/contributors are progressively
-     * more restricted (mirroring VFM's defaults), and guests can only look
+     * more restricted, and guests can only look
      * and download once an admin turns guest access on.
      */
     public function run(): void

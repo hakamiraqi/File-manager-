@@ -40,7 +40,7 @@ class FolderController extends Controller
     public function store(Request $request, NotificationDispatcher $notifier): RedirectResponse|JsonResponse
     {
         if (! $request->user()->canPerform('new_folder')) {
-            throw new AuthorizationException('لا تملك صلاحية إنشاء مجلدات جديدة.');
+            throw new AuthorizationException(__('You do not have permission to create folders.'));
         }
 
         $data = $request->validate([
@@ -60,7 +60,7 @@ class FolderController extends Controller
             'name' => UniqueNamer::forFolder($user->id, $data['parent_id'] ?? null, $data['name']),
         ]);
 
-        ActivityLog::record('folder.created', "أنشأ المجلد \"{$folder->name}\"", $folder);
+        ActivityLog::record('folder.created', __('Created folder ":name"', ['name' => $folder->name]), $folder);
         $notifier->newFolderOccurred($user, $folder->name);
 
         // The folder-upload feature creates the picked folder tree via
@@ -72,7 +72,7 @@ class FolderController extends Controller
             return response()->json(['folder' => $folder]);
         }
 
-        return back()->with('success', 'تم إنشاء المجلد بنجاح.');
+        return back()->with('success', __('Folder created.'));
     }
 
     public function update(Request $request, Folder $folder): RedirectResponse
@@ -92,15 +92,15 @@ class FolderController extends Controller
             ->contains(fn ($field) => array_key_exists($field, $data));
 
         if ($isMove && ! $request->user()->canPerform('move')) {
-            throw new AuthorizationException('لا تملك صلاحية نقل المجلدات.');
+            throw new AuthorizationException(__('You do not have permission to move folders.'));
         }
 
         if ($isRename && ! $request->user()->canPerform('rename_folder')) {
-            throw new AuthorizationException('لا تملك صلاحية إعادة تسمية المجلدات.');
+            throw new AuthorizationException(__('You do not have permission to rename folders.'));
         }
 
         if ($isMetadataUpdate && ! $request->user()->canPerform('rename_folder')) {
-            throw new AuthorizationException('لا تملك صلاحية تعديل معلومات المجلد.');
+            throw new AuthorizationException(__('You do not have permission to edit folder details.'));
         }
 
         if (array_key_exists('is_public', $data) && ! $request->user()->isAdmin()) {
@@ -109,7 +109,7 @@ class FolderController extends Controller
 
         if (array_key_exists('parent_id', $data)) {
             if ($data['parent_id'] === $folder->id || in_array($data['parent_id'], $folder->descendantIds(), true)) {
-                return back()->withErrors(['parent_id' => 'لا يمكن نقل المجلد إلى داخل نفسه.']);
+                return back()->withErrors(['parent_id' => __('A folder cannot be moved into itself.')]);
             }
 
             if ($data['parent_id']) {
@@ -132,9 +132,9 @@ class FolderController extends Controller
 
         $folder->update($data);
 
-        ActivityLog::record('folder.updated', "حدّث المجلد \"{$folder->name}\"", $folder);
+        ActivityLog::record('folder.updated', __('Updated folder ":name"', ['name' => $folder->name]), $folder);
 
-        return back()->with('success', 'تم تحديث المجلد.');
+        return back()->with('success', __('Folder updated.'));
     }
 
     public function copy(Request $request, Folder $folder): RedirectResponse
@@ -142,7 +142,7 @@ class FolderController extends Controller
         $this->authorize('view', $folder);
 
         if (! $request->user()->canPerform('copy')) {
-            throw new AuthorizationException('لا تملك صلاحية نسخ المجلدات.');
+            throw new AuthorizationException(__('You do not have permission to copy folders.'));
         }
 
         $data = $request->validate([
@@ -152,7 +152,7 @@ class FolderController extends Controller
         $targetParentId = $data['parent_id'] ?? $folder->parent_id;
 
         if ($targetParentId === $folder->id || in_array($targetParentId, $folder->descendantIds(), true)) {
-            return back()->withErrors(['parent_id' => 'لا يمكن نسخ المجلد إلى داخل نفسه.']);
+            return back()->withErrors(['parent_id' => __('A folder cannot be copied into itself.')]);
         }
 
         if ($targetParentId) {
@@ -161,9 +161,9 @@ class FolderController extends Controller
 
         $copy = app(\App\Services\FolderDuplicator::class)->duplicate($folder, $request->user(), $targetParentId);
 
-        ActivityLog::record('folder.copied', "نسخ المجلد \"{$folder->name}\"", $copy);
+        ActivityLog::record('folder.copied', __('Copied folder ":name"', ['name' => $folder->name]), $copy);
 
-        return back()->with('success', 'تم نسخ المجلد.');
+        return back()->with('success', __('Folder copied.'));
     }
 
     public function destroy(Request $request, Folder $folder): RedirectResponse
@@ -171,14 +171,14 @@ class FolderController extends Controller
         $this->authorize('delete', $folder);
 
         if (! $request->user()->canPerform('delete_folder')) {
-            throw new AuthorizationException('لا تملك صلاحية حذف المجلدات.');
+            throw new AuthorizationException(__('You do not have permission to delete folders.'));
         }
 
         $folder->delete();
 
-        ActivityLog::record('folder.trashed', "نقل المجلد \"{$folder->name}\" إلى سلة المحذوفات", $folder);
+        ActivityLog::record('folder.trashed', __('Moved folder ":name" to the trash', ['name' => $folder->name]), $folder);
 
-        return back()->with('success', 'تم نقل المجلد إلى سلة المحذوفات.');
+        return back()->with('success', __('Folder moved to the trash.'));
     }
 
     private function authorizeParent(Request $request, int $parentId): void

@@ -63,9 +63,9 @@ class BookController extends Controller
         $this->applyCover($request, $book, $data);
         $this->createCopies($book, (int) ($data['copies'] ?? 1), $data['shelf'] ?? null);
 
-        ActivityLog::record('library.book_created', "أضاف الكتاب \"{$book->title}\" إلى المكتبة", $book);
+        ActivityLog::record('library.book_created', __('Added book ":title" to the library', ['title' => $book->title]), $book);
 
-        return back()->with('success', 'تمت إضافة الكتاب.');
+        return back()->with('success', __('Book added.'));
     }
 
     public function update(Request $request, Book $book): RedirectResponse
@@ -75,39 +75,39 @@ class BookController extends Controller
         $book->update($this->bookFields($data));
         $this->applyCover($request, $book, $data);
 
-        ActivityLog::record('library.book_updated', "حدّث الكتاب \"{$book->title}\"", $book);
+        ActivityLog::record('library.book_updated', __('Updated book ":title"', ['title' => $book->title]), $book);
 
-        return back()->with('success', 'تم حفظ الكتاب.');
+        return back()->with('success', __('Book saved.'));
     }
 
     public function destroy(Book $book): RedirectResponse
     {
-        abort_if($book->copies()->where('status', BookCopy::LOANED)->exists(), 422, 'لا يمكن حذف كتاب له نسخ مُعارة حالياً.');
+        abort_if($book->copies()->where('status', BookCopy::LOANED)->exists(), 422, __('A book with copies on loan cannot be deleted.'));
 
         $book->delete();
-        ActivityLog::record('library.book_deleted', "حذف الكتاب \"{$book->title}\"");
+        ActivityLog::record('library.book_deleted', __('Deleted book ":title"', ['title' => $book->title]));
 
-        return back()->with('success', 'تم حذف الكتاب.');
+        return back()->with('success', __('Book deleted.'));
     }
 
     public function isbn(string $isbn, IsbnLookup $lookup): JsonResponse
     {
         $found = $lookup->find($isbn);
 
-        return $found ? response()->json($found) : response()->json(['message' => 'لم يُعثر على بيانات لهذا الرقم (أو لا يوجد إنترنت).'], 404);
+        return $found ? response()->json($found) : response()->json(['message' => __('No record found for this number (or no internet).')], 404);
     }
 
     /** An article or e-book by its DOI: the fields, ready for the form. */
     public function doi(Request $request, DoiLookup $lookup): JsonResponse
     {
         $doi = DoiLookup::normalize($request->string('doi'));
-        abort_unless($doi, 422, 'هذا ليس DOI صحيحاً. مثال: 10.1016/j.joms.2018.01.001');
+        abort_unless($doi, 422, __('This is not a valid DOI. Example: 10.1016/j.joms.2018.01.001'));
         $found = $lookup->find($doi);
         $existing = Book::where('doi', $doi)->first(['id', 'title']);
 
         return $found
             ? response()->json($found + ['existing' => $existing])
-            : response()->json(['message' => 'لم يُعثر على هذا الـ DOI (أو لا يوجد إنترنت).', 'existing' => $existing], 404);
+            : response()->json(['message' => __('This DOI was not found (or no internet).'), 'existing' => $existing], 404);
     }
 
     /** Copy cataloguing: the book's MARC record in the world's catalogues (SRU / Z39.50). */
@@ -119,7 +119,7 @@ class BookController extends Controller
             'author' => ['nullable', 'string', 'max:255'],
         ]);
         $isbn = preg_replace('/[^0-9Xx]/', '', (string) ($data['isbn'] ?? '')) ?: null;
-        abort_unless($isbn || ! empty($data['title']), 422, 'اكتب رقم ISBN أو العنوان.');
+        abort_unless($isbn || ! empty($data['title']), 422, __('Enter an ISBN or a title.'));
 
         return response()->json($sru->search($isbn, $isbn ? null : ($data['title'] ?? null), $isbn ? null : ($data['author'] ?? null)));
     }
@@ -129,12 +129,12 @@ class BookController extends Controller
     {
         $request->validate(['image' => ['required', 'image', 'max:8192']]);
         if (! $reader->available()) {
-            return response()->json(['message' => 'برنامج التعرف على النصوص غير مثبت على الخادم.'], 422);
+            return response()->json(['message' => __('The text recognition program is not installed on the server.')], 422);
         }
         try {
             return response()->json($reader->read($request->file('image')->getRealPath()));
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e instanceof \RuntimeException ? $e->getMessage() : 'تعذّر استخراج النص من الصورة.'], 422);
+            return response()->json(['message' => $e instanceof \RuntimeException ? $e->getMessage() : __('Could not extract text from the image.')], 422);
         }
     }
 
@@ -147,7 +147,7 @@ class BookController extends Controller
 
         $this->createCopies($book, $data['count'], $data['shelf'] ?? null);
 
-        return back()->with('success', 'تمت إضافة النسخ.');
+        return back()->with('success', __('Copies added.'));
     }
 
     public function updateCopy(Request $request, BookCopy $copy): RedirectResponse
@@ -160,8 +160,8 @@ class BookController extends Controller
             'condition' => ['sometimes', 'nullable', 'string', 'max:20'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:255'],
         ], [
-            'rfid_tag.unique' => 'رمز RFID هذا مربوط بنسخة أخرى.',
-            'barcode.unique' => 'هذا الباركود مستخدم لنسخة أخرى.',
+            'rfid_tag.unique' => __('This RFID tag is linked to another copy.'),
+            'barcode.unique' => __('This barcode is used by another copy.'),
         ]);
 
         // A lent or reserved copy changes status only through the counter.
@@ -171,15 +171,15 @@ class BookController extends Controller
 
         $copy->update($data);
 
-        return back()->with('success', 'تم حفظ النسخة.');
+        return back()->with('success', __('Copy saved.'));
     }
 
     public function destroyCopy(BookCopy $copy): RedirectResponse
     {
-        abort_if($copy->status === BookCopy::LOANED, 422, 'النسخة مُعارة حالياً.');
+        abort_if($copy->status === BookCopy::LOANED, 422, __('The copy is on loan.'));
         $copy->delete();
 
-        return back()->with('success', 'تم حذف النسخة.');
+        return back()->with('success', __('Copy deleted.'));
     }
 
     /** Printable barcode labels for chosen copies, or all copies of the chosen books. */

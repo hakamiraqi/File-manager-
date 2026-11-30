@@ -45,7 +45,7 @@ class TwoFactorAuthenticationController extends Controller
         $data = $request->validate(['code' => ['required', 'string']]);
 
         if (! $user->two_factor_secret || ! $twoFactor->verify($user->two_factor_secret, $data['code'])) {
-            throw ValidationException::withMessages(['code' => 'رمز التحقق غير صحيح.']);
+            throw ValidationException::withMessages(['code' => __('The verification code is incorrect.')]);
         }
 
         $recoveryCodes = $twoFactor->generateRecoveryCodes();
@@ -55,7 +55,7 @@ class TwoFactorAuthenticationController extends Controller
             'two_factor_recovery_codes' => $recoveryCodes,
         ])->save();
 
-        ActivityLog::record('security.2fa_enabled', 'فعّل المصادقة الثنائية لحسابه.');
+        ActivityLog::record('security.2fa_enabled', __('Turned on two-factor authentication for their account.'));
 
         return back()->with(['twoFactorRecoveryCodes' => $recoveryCodes]);
     }
@@ -70,9 +70,9 @@ class TwoFactorAuthenticationController extends Controller
             'two_factor_confirmed_at' => null,
         ])->save();
 
-        ActivityLog::record('security.2fa_disabled', 'عطّل المصادقة الثنائية لحسابه.');
+        ActivityLog::record('security.2fa_disabled', __('Turned off two-factor authentication for their account.'));
 
-        return back()->with('success', 'تم تعطيل المصادقة الثنائية.');
+        return back()->with('success', __('Two-factor authentication turned off.'));
     }
 
     public function regenerateRecoveryCodes(Request $request, TwoFactorAuthenticationService $twoFactor): RedirectResponse

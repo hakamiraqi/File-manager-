@@ -7,7 +7,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import OauthButtons from '@/Components/OauthButtons.vue';
 import { useTrans } from '@/Composables/useTrans';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 
 const { t } = useTrans();
 
@@ -30,6 +30,13 @@ const form = useForm({
     remember: false,
 });
 
+// Public demo: the sign-in details are shown and can be filled in with one tap.
+const demo = usePage().props.demo;
+function fillDemo() {
+    form.email = demo.email;
+    form.password = demo.password;
+}
+
 const submit = () => {
     form.post(route('login'), {
         onFinish: () => form.reset('password'),
@@ -43,6 +50,13 @@ const submit = () => {
 
         <div v-if="status" class="mb-4 text-sm font-medium text-green-600 dark:text-green-400">
             {{ status }}
+        </div>
+
+        <div v-if="demo" class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-100">
+            <p class="font-medium">{{ t('demo.title', 'Demo: sign in as administrator') }}</p>
+            <p class="mt-1" dir="ltr">{{ demo.email }} · {{ demo.password }}</p>
+            <button type="button" class="mt-2 rounded-lg bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700" @click="fillDemo">{{ t('demo.fill', 'Fill in') }}</button>
+            <p class="mt-2 text-xs opacity-80">{{ t('demo.reset', 'The demo data is reset every night.') }}</p>
         </div>
 
         <form @submit.prevent="submit">

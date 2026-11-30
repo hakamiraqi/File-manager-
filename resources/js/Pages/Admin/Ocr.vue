@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale, appTz } from '@/lib/locale';
 // «التعرف على النصوص» (2026-11-06, by request): scanned images and PDFs are read one by one in
 // the hours the admin picks, and the work pauses whenever the computer is busy.
 import { computed, ref } from 'vue';
@@ -70,7 +71,7 @@ const STATE = {
 const last = computed(() => props.state.last);
 const stateInfo = computed(() => STATE[last.value?.state] || { label: t('ocr.state_never', 'لم يبدأ بعد'), icon: ClockIcon, cls: STATE.disabled.cls });
 
-const fmt = (iso) => (iso ? new Date(iso).toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad', weekday: 'long', hour: '2-digit', minute: '2-digit' }) : '');
+const fmt = (iso) => (iso ? new Date(iso).toLocaleString(uiLocale(), { timeZone: appTz(), weekday: 'long', hour: '2-digit', minute: '2-digit' }) : '');
 const ago = (iso) => {
     if (!iso) return '';
     const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -104,7 +105,7 @@ const limitY = computed(() => H - (form.ocr_max_cpu / 100) * H);
 const hover = ref(null);
 
 const weekMax = computed(() => Math.max(1, ...props.week.map((d) => d.done)));
-const dayName = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('ar-IQ', { weekday: 'short' });
+const dayName = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(uiLocale(), { weekday: 'short' });
 
 const TABS = computed(() => [
     ['pending', t('ocr.tab_pending', 'بالانتظار'), props.counts.pending],
@@ -250,7 +251,7 @@ const STATUS_LABEL = { pending: t('ocr.tab_pending', 'بالانتظار'), proc
                             <p class="truncate text-xs text-gray-500 dark:text-gray-400">
                                 {{ f.folder || t('ocr.root_folder', 'المجلد الرئيسي') }} · {{ f.size }}
                                 <template v-if="f.pages"> · {{ t('ocr.pages', ':n صفحة', { n: f.pages }) }}</template>
-                                <template v-if="f.seconds"> · {{ f.seconds }} ث</template>
+                                <template v-if="f.seconds"> · {{ t('ocr.seconds', ':n s', { n: f.seconds }) }}</template>
                                 <template v-if="f.chars"> · {{ t('ocr.chars', ':n حرف', { n: f.chars.toLocaleString() }) }}</template>
                                 <template v-if="f.attempts && f.status !== 'done'"> · {{ t('ocr.attempt', 'المحاولة :n', { n: f.attempts }) }}</template>
                             </p>

@@ -42,14 +42,14 @@ class SettingsController extends Controller
             Holiday::updateOrCreate(['date' => $day->toDateString()], ['name' => $data['name'] ?? null]);
         }
 
-        return back()->with('success', 'تمت إضافة العطلة.');
+        return back()->with('success', __('Holiday added.'));
     }
 
     public function removeHoliday(Holiday $holiday): RedirectResponse
     {
         $holiday->delete();
 
-        return back()->with('success', 'تم حذف العطلة.');
+        return back()->with('success', __('Holiday deleted.'));
     }
 
     public function update(Request $request): RedirectResponse
@@ -76,7 +76,7 @@ class SettingsController extends Controller
         }
         Setting::setMany($values);
 
-        return back()->with('success', 'تم حفظ قواعد الإعارة.');
+        return back()->with('success', __('Loan rules saved.'));
     }
 
     /** The world catalogues searched when cataloguing a book (SRU / Z39.50), 2026-11-14. */
@@ -100,6 +100,6 @@ class SettingsController extends Controller
         $servers = array_map(fn ($s) => [...$s, 'on' => (bool) ($s['on'] ?? true)], $data['servers']);
         Setting::set('library_sru_servers', $servers ? json_encode(array_values($servers), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null);
 
-        return back()->with('success', 'تم حفظ الفهارس العالمية.');
+        return back()->with('success', __('World catalogues saved.'));
     }
 }

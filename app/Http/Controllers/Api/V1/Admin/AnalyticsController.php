@@ -12,12 +12,12 @@ use Illuminate\Support\Facades\DB;
 class AnalyticsController extends Controller
 {
     private const TRACKED_ACTIONS = [
-        'file.uploaded' => 'رفع ملفات',
-        'file.downloaded' => 'تحميل ملفات',
-        'file.bulk_download' => 'تحميل أرشيفات',
-        'share.created' => 'روابط مشاركة',
-        'share.downloaded' => 'تحميلات المشاركة العامة',
-        'folder.created' => 'مجلدات جديدة',
+        'file.uploaded' => 'File uploads',
+        'file.downloaded' => 'File downloads',
+        'file.bulk_download' => 'Archive downloads',
+        'share.created' => 'Share links',
+        'share.downloaded' => 'Public share downloads',
+        'folder.created' => 'New folders',
     ];
 
     public function index(Request $request): JsonResponse
@@ -45,7 +45,7 @@ class AnalyticsController extends Controller
         foreach (self::TRACKED_ACTIONS as $action => $label) {
             $byDay = $rows->where('action', $action)->pluck('total', 'day');
             $series[] = [
-                'label' => $label,
+                'label' => __($label),
                 'action' => $action,
                 'data' => array_map(fn ($day) => (int) ($byDay[$day] ?? 0), $labels),
             ];
@@ -62,7 +62,7 @@ class AnalyticsController extends Controller
             'labels' => $labels,
             'series' => $series,
             'totals' => collect(self::TRACKED_ACTIONS)->map(fn ($label, $action) => [
-                'label' => $label,
+                'label' => __($label),
                 'total' => (int) ($totals[$action] ?? 0),
             ])->values(),
         ]);

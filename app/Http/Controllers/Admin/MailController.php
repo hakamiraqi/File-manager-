@@ -64,9 +64,9 @@ class MailController extends Controller
 
         Setting::setMany($data);
 
-        ActivityLog::record('admin.mail_settings_updated', 'حدّث إعدادات البريد الإلكتروني (SMTP) والإشعارات');
+        ActivityLog::record('admin.mail_settings_updated', __('Updated email (SMTP) and notification settings'));
 
-        return back()->with('success', 'تم حفظ إعدادات البريد.');
+        return back()->with('success', __('Mail settings saved.'));
     }
 
     public function sendTest(Request $request): RedirectResponse
@@ -74,10 +74,10 @@ class MailController extends Controller
         $data = $request->validate(['email' => ['required', 'email']]);
 
         Mail::to($data['email'])->send(new EventNotificationMail(
-            'رسالة اختبار من '.config('app.name'),
-            'إذا وصلتك هذه الرسالة فإعدادات SMTP تعمل بشكل صحيح.',
+            __('Test message from :app', ['app' => config('app.name')]),
+            __('If you received this message, the SMTP settings work.'),
         ));
 
-        return back()->with('success', 'تم إرسال رسالة الاختبار.');
+        return back()->with('success', __('Test message sent.'));
     }
 }

@@ -31,11 +31,11 @@ class HoldService
 
         return DB::transaction(function () use ($member, $book) {
             $fail = fn (string $m) => throw ValidationException::withMessages(['code' => $m]);
-            $book->reference_only && $fail('هذا الكتاب للقراءة داخل المكتبة فقط.');
-            ! $member->active && $fail('حساب القارئ موقوف.');
-            Hold::open()->where('book_id', $book->id)->where('member_id', $member->id)->exists() && $fail('لديك حجز على هذا الكتاب بالفعل.');
-            $member->activeLoans()->whereHas('copy', fn ($c) => $c->where('book_id', $book->id))->exists() && $fail('هذا الكتاب مُعار لك حالياً.');
-            $book->copies()->count() === 0 && $fail('لا توجد نسخ من هذا الكتاب.');
+            $book->reference_only && $fail(__('This book is for reading inside the library only.'));
+            ! $member->active && $fail(__('The reader account is suspended.'));
+            Hold::open()->where('book_id', $book->id)->where('member_id', $member->id)->exists() && $fail(__('You already have a hold on this book.'));
+            $member->activeLoans()->whereHas('copy', fn ($c) => $c->where('book_id', $book->id))->exists() && $fail(__('This book is on loan to you.'));
+            $book->copies()->count() === 0 && $fail(__('There are no copies of this book.'));
 
             $hold = Hold::create(['book_id' => $book->id, 'member_id' => $member->id, 'status' => Hold::WAITING]);
 
@@ -44,9 +44,9 @@ class HoldService
                 $this->setAside($hold, $free);
             }
 
-            ActivityLog::record('library.hold', "{$member->name} حجز \"{$book->title}\"");
-            Notify::to(Notify::libraryStaff(), 'library', 'hold_placed', "حجز جديد: «{$book->title}»",
-                "القارئ: {$member->name}".($free ? ' — نسخة متوفرة جُهّزت له.' : ' — بالانتظار حتى تتوفر نسخة.'), route('library.manage.counter', [], false), $member->user);
+            ActivityLog::record('library.hold', __(':name placed a hold on ":title"', ['name' => $member->name, 'title' => $book->title]));
+            Notify::to(Notify::libraryStaff(), 'library', 'hold_placed', __('New hold: «:title»', ['title' => $book->title]),
+                ($free ? __('Reader: :name. An available copy was set aside.', ['name' => $member->name]) : __('Reader: :name. Waiting for a copy.', ['name' => $member->name])), route('library.manage.counter', [], false), $member->user);
 
             return $hold->fresh();
         });
@@ -56,8 +56,8 @@ class HoldService
     protected function placeInKoha(LibraryMember $member, Book $book): Hold
     {
         $fail = fn (string $m) => throw ValidationException::withMessages(['code' => $m]);
-        ! $member->active && $fail('حساب القارئ موقوف.');
-        Hold::open()->where('book_id', $book->id)->where('member_id', $member->id)->exists() && $fail('لديك حجز على هذا الكتاب بالفعل.');
+        ! $member->active && $fail(__('The reader account is suspended.'));
+        Hold::open()->where('book_id', $book->id)->where('member_id', $member->id)->exists() && $fail(__('You already have a hold on this book.'));
         $h = app(KohaBridge::class)->placeHold($member, $book);
         $ready = ($h['status'] ?? null) === 'W';
         $hold = Hold::create([
@@ -68,9 +68,9 @@ class HoldService
             'expires_at' => $ready && ! empty($h['expiration_date']) ? KohaClient::date($h['expiration_date']) : null,
             'koha_hold_id' => $h['hold_id'] ?? null,
         ]);
-        ActivityLog::record('library.hold', "{$member->name} حجز \"{$book->title}\" (Koha)");
-        Notify::to(Notify::libraryStaff(), 'library', 'hold_placed', "حجز جديد: «{$book->title}»",
-            "القارئ: {$member->name} — سُجّل الحجز في Koha.", route('library.manage.counter', [], false), $member->user);
+        ActivityLog::record('library.hold', __(':name placed a hold on ":title" (Koha)', ['name' => $member->name, 'title' => $book->title]));
+        Notify::to(Notify::libraryStaff(), 'library', 'hold_placed', __('New hold: «:title»', ['title' => $book->title]),
+            __('Reader: :name. The hold was recorded in Koha.', ['name' => $member->name]), route('library.manage.counter', [], false), $member->user);
 
         return $hold;
     }
@@ -117,8 +117,8 @@ class HoldService
         $count = 0;
         Hold::where('status', Hold::READY)->where('expires_at', '<', now())->with('copy', 'member', 'book')->each(function (Hold $hold) use (&$count) {
             $hold->update(['status' => Hold::EXPIRED]);
-            $this->notifier->notify($hold->member, 'hold_expired', 'انتهى حجزك',
-                "انتهت مدة الاحتفاظ بكتاب \"{$hold->book?->title}\" ولم يُستلم، فأُلغي الحجز.");
+            $this->notifier->notify($hold->member, 'hold_expired', __('Your hold expired'),
+                __('The pickup time for ":title" ended before it was collected, so the hold was cancelled.', ['title' => $hold->book?->title]));
             if ($hold->copy && $hold->copy->status === BookCopy::ON_HOLD) {
                 $hold->copy->update(['status' => $this->nextFor($hold->copy)]);
             }
@@ -135,7 +135,7 @@ class HoldService
         $copy->update(['status' => BookCopy::ON_HOLD]);
 
         $hold->loadMissing('member', 'book');
-        $this->notifier->notify($hold->member, 'hold_ready', 'كتابك المحجوز جاهز',
-            "كتاب \"{$hold->book?->title}\" جاهز للاستلام من المكتبة (النسخة {$copy->barcode}). يُحتفظ به {$hours} ساعة، حتى ".$hold->expires_at->timezone('Asia/Baghdad')->format('Y-m-d H:i').' بتوقيت بغداد.');
+        $this->notifier->notify($hold->member, 'hold_ready', __('Your held book is ready'),
+            __('":title" is ready to collect at the library (copy :barcode). It is kept for :hours hours, until :until.', ['title' => $hold->book?->title, 'barcode' => $copy->barcode, 'hours' => $hours, 'until' => $hold->expires_at->timezone(\App\Support\LocalTime::zone())->format('Y-m-d H:i')]));
     }
 }

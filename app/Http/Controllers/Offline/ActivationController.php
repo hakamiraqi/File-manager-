@@ -44,21 +44,21 @@ class ActivationController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->withInput()->withErrors(['code' => 'تعذّر الاتصال بخادم التراخيص. التفعيل يحتاج اتصال إنترنت مرة واحدة فقط، تأكد من الاتصال وحاول مرة أخرى.']);
+            return back()->withInput()->withErrors(['code' => __('Could not reach the license server. Activation needs internet only once; check the connection and try again.')]);
         }
 
         if (! $response->successful()) {
-            return back()->withInput()->withErrors(['code' => $response->json('message') ?: 'تعذّر التفعيل، حاول مرة أخرى.']);
+            return back()->withInput()->withErrors(['code' => $response->json('message') ?: __('Activation failed, please try again.')]);
         }
 
         $license = $response->json('license');
         $data = OfflineLicensing::verify(is_array($license) ? $license : null);
         if (! $data || ($data['machine_id'] ?? null) !== OfflineLicensing::machineId() || ($data['product'] ?? null) !== config('offline.product')) {
-            return back()->withInput()->withErrors(['code' => 'ردّ الخادم غير صالح، حاول مرة أخرى.']);
+            return back()->withInput()->withErrors(['code' => __('The server reply was not valid, please try again.')]);
         }
 
         OfflineLicensing::save($license);
 
-        return redirect('/login')->with('status', 'تم تفعيل النظام لـ '.$data['university'].'.');
+        return redirect('/login')->with('status', __('The system is activated for :name.', ['name' => $data['university']]));
     }
 }

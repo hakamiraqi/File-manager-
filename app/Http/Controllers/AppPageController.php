@@ -45,7 +45,7 @@ class AppPageController extends Controller
             'ids' => ['array', 'max:500'], 'ids.*' => ['integer'],
         ]);
         [, $ability] = self::PAGES[$data['page']];
-        abort_unless($ability === null || $request->user()->can($ability), 403, 'لا تملك صلاحية هذه الصفحة.');
+        abort_unless($ability === null || $request->user()->can($ability), 403, __('You do not have permission for this page.'));
 
         $params = array_filter([
             'user' => $request->user()->id,
@@ -64,7 +64,7 @@ class AppPageController extends Controller
     /** Web: the signed link itself. */
     public function open(Request $request): RedirectResponse
     {
-        abort_unless($request->hasValidSignature(false), 403, 'انتهت صلاحية الرابط، افتحه من التطبيق مرة أخرى.');
+        abort_unless($request->hasValidSignature(false), 403, __('The link has expired; open it from the app again.'));
         $page = self::PAGES[(string) $request->query('page')] ?? abort(404);
         [$route, $ability, $inApp] = $page;
 

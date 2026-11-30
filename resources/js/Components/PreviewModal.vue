@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale } from '@/lib/locale';
 import { ref, reactive, computed, watch, nextTick, onBeforeUnmount } from 'vue';
 import { useForm, router, usePage, Link } from '@inertiajs/vue3';
 import Modal from '@/Components/Modal.vue';
@@ -226,7 +227,7 @@ function continueAfterQuestion() {
 }
 
 const pageDir = typeof document !== 'undefined' ? document.documentElement.dir || 'rtl' : 'rtl';
-const pageLang = typeof document !== 'undefined' ? document.documentElement.lang || 'ar' : 'ar';
+const pageLang = typeof document !== 'undefined' ? uiLocale() : 'ar';
 const ARABIC_LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
 const choiceLetter = (i) => (pageLang.startsWith('ar') ? ARABIC_LETTERS[i % 6] : String.fromCharCode(65 + i));
 const questionNumber = computed(() => (activeQuestion.value ? questions.value.findIndex((q) => q.id === activeQuestion.value.id) + 1 : 0));

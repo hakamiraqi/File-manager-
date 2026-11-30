@@ -84,9 +84,9 @@ class TranslationController extends Controller
             );
         }
 
-        ActivityLog::record('admin.translation_updated', 'حدّث '.count($data['items'])." نصاً في الترجمة ({$data['locale']})");
+        ActivityLog::record('admin.translation_updated', __('Updated :n translation strings (:locale)', ['n' => count($data['items']), 'locale' => $data['locale']]));
 
-        return back()->with('success', 'تم حفظ '.count($data['items']).' نص.');
+        return back()->with('success', __(':n strings saved.', ['n' => count($data['items'])]));
     }
 
     /** Add an interface language. */
@@ -97,9 +97,9 @@ class TranslationController extends Controller
         ]);
 
         Language::create($data + ['sort' => (int) Language::max('sort') + 1]);
-        ActivityLog::record('admin.translation_updated', "أضاف لغة \"{$data['name']}\" ({$data['code']})");
+        ActivityLog::record('admin.translation_updated', __('Added language ":name" (:code)', ['name' => $data['name'], 'code' => $data['code']]));
 
-        return redirect()->route('admin.translations.index', ['locale' => $data['code']])->with('success', 'تمت إضافة اللغة. ابدأ بترجمة النصوص.');
+        return redirect()->route('admin.translations.index', ['locale' => $data['code']])->with('success', __('Language added. Start translating its strings.'));
     }
 
     public function updateLanguage(Request $request, Language $language): RedirectResponse
@@ -107,31 +107,31 @@ class TranslationController extends Controller
         $data = $request->validate($this->languageRules());
 
         if (! $data['is_active'] && $this->isDefault($language)) {
-            return back()->withErrors(['is_active' => 'لا يمكن إيقاف اللغة الافتراضية للنظام.']);
+            return back()->withErrors(['is_active' => __('The default language cannot be turned off.')]);
         }
 
         $language->update($data);
         if (! $language->is_active) {
             User::where('locale', $language->code)->update(['locale' => null]);
         }
-        ActivityLog::record('admin.translation_updated', "عدّل اللغة \"{$language->name}\" ({$language->code})");
+        ActivityLog::record('admin.translation_updated', __('Edited language ":name" (:code)', ['name' => $language->name, 'code' => $language->code]));
 
-        return back()->with('success', 'تم حفظ اللغة.');
+        return back()->with('success', __('Language saved.'));
     }
 
     public function destroyLanguage(Language $language): RedirectResponse
     {
         if (in_array($language->code, Language::BUILTIN, true) || $this->isDefault($language)) {
-            return back()->withErrors(['language' => 'لا يمكن حذف هذه اللغة.']);
+            return back()->withErrors(['language' => __('This language cannot be deleted.')]);
         }
 
         User::where('locale', $language->code)->update(['locale' => null]);
         TranslationOverride::where('locale', $language->code)->delete();
         Cache::forget("translations.{$language->code}");
         $language->delete();
-        ActivityLog::record('admin.translation_updated', "حذف اللغة \"{$language->name}\" ({$language->code})");
+        ActivityLog::record('admin.translation_updated', __('Deleted language ":name" (:code)', ['name' => $language->name, 'code' => $language->code]));
 
-        return redirect()->route('admin.translations.index')->with('success', 'تم حذف اللغة.');
+        return redirect()->route('admin.translations.index')->with('success', __('Language deleted.'));
     }
 
     private function languageRules(): array
@@ -190,9 +190,9 @@ class TranslationController extends Controller
             ['value' => $data['value']],
         );
 
-        ActivityLog::record('admin.translation_updated', "حدّث نص الترجمة \"{$data['key']}\" ({$data['locale']})");
+        ActivityLog::record('admin.translation_updated', __('Updated translation ":key" (:locale)', ['key' => $data['key'], 'locale' => $data['locale']]));
 
-        return back()->with('success', 'تم حفظ الترجمة.');
+        return back()->with('success', __('Translation saved.'));
     }
 
     public function reset(Request $request): RedirectResponse
@@ -205,7 +205,7 @@ class TranslationController extends Controller
         TranslationOverride::where('locale', $data['locale'])->where('key', $data['key'])->delete();
         Cache::forget("translations.{$data['locale']}");
 
-        return back()->with('success', 'تمت إعادة النص الأصلي.');
+        return back()->with('success', __('Original text restored.'));
     }
 
     /**

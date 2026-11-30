@@ -103,16 +103,16 @@ class CoverController extends Controller
         unset($data['covers_google_clear']);
 
         Setting::setMany(collect($data)->map(fn ($v) => (string) $v)->all());
-        ActivityLog::record('settings.covers', 'حدّث إعدادات أغلفة الكتب');
+        ActivityLog::record('settings.covers', __('Updated book cover settings'));
 
-        return back()->with('success', 'تم حفظ إعدادات الأغلفة.');
+        return back()->with('success', __('Cover settings saved.'));
     }
 
     public function runNow(): RedirectResponse
     {
         RunCoversNow::dispatch();
 
-        return back()->with('success', 'بدأ البحث عن الأغلفة الآن؛ حدّث الصفحة بعد قليل.');
+        return back()->with('success', __('The cover search has started; refresh the page in a moment.'));
     }
 
     /** Look again at the books with no cover found (or skipped as short). */
@@ -122,13 +122,13 @@ class CoverController extends Controller
         $n = File::whereIn('cover_status', $which)->update(['cover_status' => null]);
         $n += \App\Models\Library\Book::whereNull('cover_path')->whereIn('cover_status', ['none', 'error'])->update(['cover_status' => null]);
 
-        return back()->with('success', "أُعيد {$n} ملف إلى قائمة البحث.");
+        return back()->with('success', __(':n files went back to the search queue.', ['n' => $n]));
     }
 
     public function remove(File $file): RedirectResponse
     {
         CoverStore::remove($file);
 
-        return back()->with('success', 'أُزيل الغلاف.');
+        return back()->with('success', __('Cover removed.'));
     }
 }

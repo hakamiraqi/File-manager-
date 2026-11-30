@@ -58,7 +58,7 @@ class CaptchaValidator
         $submitted = (int) $request->input('captcha_answer');
 
         if ($answer === null || $submitted !== (int) $answer) {
-            throw ValidationException::withMessages(['captcha_answer' => 'إجابة رمز التحقق غير صحيحة.']);
+            throw ValidationException::withMessages(['captcha_answer' => __('The captcha answer is wrong.')]);
         }
     }
 
@@ -68,7 +68,7 @@ class CaptchaValidator
         $secret = (string) Setting::get('recaptcha_secret_key', '');
 
         if ($token === '' || $secret === '') {
-            throw ValidationException::withMessages(['captcha_answer' => 'الرجاء إكمال التحقق الأمني.']);
+            throw ValidationException::withMessages(['captcha_answer' => __('Please complete the security check.')]);
         }
 
         try {
@@ -78,11 +78,11 @@ class CaptchaValidator
                 'remoteip' => $request->ip(),
             ]);
         } catch (ConnectionException) {
-            throw ValidationException::withMessages(['captcha_answer' => 'تعذّر التحقق الأمني، الرجاء المحاولة لاحقاً.']);
+            throw ValidationException::withMessages(['captcha_answer' => __('The security check could not run, please try later.')]);
         }
 
         if (! $response->successful() || ! ($response->json('success') ?? false)) {
-            throw ValidationException::withMessages(['captcha_answer' => 'فشل التحقق الأمني، الرجاء المحاولة مجدداً.']);
+            throw ValidationException::withMessages(['captcha_answer' => __('The security check failed, please try again.')]);
         }
     }
 }

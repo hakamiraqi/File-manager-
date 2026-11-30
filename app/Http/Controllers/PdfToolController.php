@@ -86,14 +86,14 @@ class PdfToolController extends Controller
     {
         abort_unless(in_array($tool, PdfTools::TOOLS, true), 404);
         $user = $request->user();
-        abort_unless($user->canPerform('upload'), 403, 'لا تملك صلاحية إنشاء الملفات.');
-        abort_unless($this->tools->capabilities()[$tool] ?? false, 422, 'هذه الأداة غير متوفرة على هذا الخادم.');
+        abort_unless($user->canPerform('upload'), 403, __('You do not have permission to create files.'));
+        abort_unless($this->tools->capabilities()[$tool] ?? false, 422, __('This tool is not available on this server.'));
 
         $o = $request->validate($this->rules($tool));
         $files = $this->load($user, $o['files']);
         $this->checkKinds($tool, $files);
         if ($files->sum('size') > self::MAX_INPUT_BYTES) {
-            throw ValidationException::withMessages(['files' => 'الملفات كبيرة جداً لهذه الأداة (الحد 600 ميغابايت معاً).']);
+            throw ValidationException::withMessages(['files' => __('The files are too large for this tool (600 MB together at most).')]);
         }
 
         @set_time_limit(1800);
@@ -114,9 +114,9 @@ class PdfToolController extends Controller
                     }
                 }
                 if (! $outputs) {
-                    throw new PdfToolException(implode("\n", $notes) ?: 'لم يُنتج أي ملف.');
+                    throw new PdfToolException(implode("\n", $notes) ?: __('No file was produced.'));
                 }
-                $message = count($outputs).' ملف ناتج من '.$files->count().' ملفات.'.($notes ? "\n".implode("\n", $notes) : '');
+                $message = __(':out output files from :in files.', ['out' => count($outputs), 'in' => $files->count()]).($notes ? "\n".implode("\n", $notes) : '');
             } else {
                 [$outputs, $message] = $this->make($tool, $files, $o, $dir, $request);
             }
@@ -147,7 +147,7 @@ class PdfToolController extends Controller
 
         switch ($tool) {
             case 'merge':
-                $r = $out('مدمج');
+                $r = $out(__('merged'));
                 $t->merge($files->map(fn (File $f) => $t->asPdf($f, $dir))->all(), $r['path']);
 
                 return [[$r], null];
@@ -158,7 +158,7 @@ class PdfToolController extends Controller
                 $ranges = $this->ranges($o, $count);
                 $made = [];
                 foreach ($ranges as $range) {
-                    $r = $out('صفحات '.str_replace('z', (string) $count, $range));
+                    $r = $out(__('pages :range', ['range' => str_replace('z', (string) $count, $range)]));
                     $t->extract($pdf, $range, $r['path']);
                     $made[] = $r;
                 }
@@ -172,10 +172,10 @@ class PdfToolController extends Controller
                 $pages = array_map(fn ($p) => [(int) $p[0], (int) ($p[1] ?? 0), (int) ($p[2] ?? 0)], $o['pages']);
                 foreach ($pages as $p) {
                     if ($p[0] !== 0 && ($p[0] < 1 || $p[0] > ($counts[$p[2]] ?? 0))) {
-                        throw new PdfToolException('رقم صفحة خارج الملف.');
+                        throw new PdfToolException(__('A page number is outside the file.'));
                     }
                 }
-                $r = $out('منظّم');
+                $r = $out(__('organized'));
                 $t->assemble($sources, $pages, $r['path'], $dir);
 
                 return [[$r], null];
@@ -185,7 +185,7 @@ class PdfToolController extends Controller
                 if (! is_file($png)) {
                     $request->file('mark')->move($dir, 'mark.png');
                 }
-                $r = $out('ترويسة');
+                $r = $out(__('header'));
                 $t->watermark($t->pdfPath($first), $png, false, $o['pages'] ?? 'all', $r['path'], $dir);
                 if (! empty($o['numbers'])) {
                     $numbered = $dir.'/numbered.pdf';
@@ -196,87 +196,87 @@ class PdfToolController extends Controller
                 return [[$r], null];
 
             case 'crop':
-                $r = $out('مقصوص');
+                $r = $out(__('cropped'));
                 $n = $t->crop($t->pdfPath($first), [$o['top'] ?? 0, $o['right'] ?? 0, $o['bottom'] ?? 0, $o['left'] ?? 0], (bool) ($o['auto'] ?? false), $o['which'] ?? 'all', $r['path'], $dir);
 
-                return [[$r], "قُصّت {$n} صفحة."];
+                return [[$r], __(':n pages cropped.', ['n' => $n])];
 
             case 'redact':
                 $boxes = [];
                 foreach ($o['boxes'] as $b) {
                     $boxes[(int) $b['page']][] = [(float) $b['x'], (float) $b['y'], (float) $b['w'], (float) $b['h']];
                 }
-                $r = $out('مُخفى');
+                $r = $out(__('redacted'));
                 $n = $t->redact($t->pdfPath($first), $boxes, $r['path'], $dir);
 
-                return [[$r], "أُخفيت المناطق نهائياً في {$n} صفحة. الصفحات المُخفى منها صارت صوراً، وقُرئ نصها الباقي من جديد ليبقى قابلاً للنسخ والبحث."];
+                return [[$r], __('Areas were permanently redacted on :n pages. Those pages became images, and their remaining text was read again so it stays copyable and searchable.', ['n' => $n])];
 
             case 'repair':
-                $r = $out('مُصلح');
+                $r = $out(__('repaired'));
                 $how = $t->repair($first->disk()->path($first->path), $r['path']);
 
-                return [[$r], $how === 'clean' ? 'لم توجد أخطاء في بنية الملف؛ حُفظت نسخة نظيفة منه.' : 'أُصلح الملف.'];
+                return [[$r], $how === 'clean' ? __('No errors were found in the file structure; a clean copy was saved.') : __('The file was repaired.')];
 
             case 'remove_blank':
                 $pdf = $t->pdfPath($first);
                 $count = $t->pageCount($pdf);
                 $blank = $t->blankPages($pdf, $dir);
                 if (! $blank) {
-                    throw new PdfToolException('لا توجد صفحات فارغة في الملف.');
+                    throw new PdfToolException(__('The file has no blank pages.'));
                 }
                 if (count($blank) >= $count) {
-                    throw new PdfToolException('كل صفحات الملف فارغة.');
+                    throw new PdfToolException(__('Every page of the file is blank.'));
                 }
                 $keep = array_values(array_diff(range(1, $count), $blank));
-                $r = $out('بدون الصفحات الفارغة');
+                $r = $out(__('without blank pages'));
                 $t->organize($pdf, array_map(fn ($n) => [$n, 0], $keep), $r['path']);
 
-                return [[$r], 'حُذفت '.count($blank).' صفحة فارغة: '.PdfTools::compactRange($blank).'.'];
+                return [[$r], __(':n blank pages deleted: :pages.', ['n' => count($blank), 'pages' => PdfTools::compactRange($blank)])];
 
             case 'to_excel':
                 $r = $out('', 'xlsx');
                 $n = $t->toExcel($t->pdfPath($first), $r['path']);
 
-                return [[$r], "{$n} ورقة، ورقة لكل صفحة. الجداول تُقسم أعمدةً حسب المسافات بين الكلمات؛ راجعها قبل الاستعمال."];
+                return [[$r], __(':n sheets, one per page. Tables are split into columns by the spaces between words; check them before use.', ['n' => $n])];
 
             case 'to_pptx':
                 $r = $out('', 'pptx');
                 $n = $t->toPptx($t->pdfPath($first), $r['path'], $dir);
 
-                return [[$r], "{$n} شريحة، كل صفحة شريحة."];
+                return [[$r], __(':n slides, one per page.', ['n' => $n])];
 
             case 'extract_images':
-                $r = $out('الصور', 'zip');
+                $r = $out(__('images'), 'zip');
                 $n = $t->extractImages($t->pdfPath($first), $r['path'], $dir);
 
-                return [[$r], "{$n} صورة في ملف مضغوط واحد."];
+                return [[$r], __(':n images in one zip file.', ['n' => $n])];
 
             case 'rotate':
-                $r = $out('مُدوّر');
+                $r = $out(__('rotated'));
                 $t->rotate($t->pdfPath($first), (int) $o['degrees'], $o['which'] ?? 'all', $r['path']);
 
                 return [[$r], null];
 
             case 'compress':
                 $pdf = $t->pdfPath($first);
-                $r = $out('مضغوط');
+                $r = $out(__('compressed'));
                 $t->compress($pdf, $o['level'] ?? 'medium', $r['path']);
                 $before = filesize($pdf);
                 $after = filesize($r['path']);
                 if ($after >= $before * 0.97) {
-                    throw new PdfToolException('الملف مضغوط أصلاً؛ لم يصغر حجمه أكثر.');
+                    throw new PdfToolException(__('The file is already compressed; it did not get smaller.'));
                 }
 
-                return [[$r], 'صغر الحجم من '.$this->human($before).' إلى '.$this->human($after).' (−'.round(100 - $after * 100 / $before).'%).'];
+                return [[$r], __('Size went from :before to :after (−:pct%).', ['before' => $this->human($before), 'after' => $this->human($after), 'pct' => round(100 - $after * 100 / $before)])];
 
             case 'protect':
-                $r = $out('محمي');
+                $r = $out(__('protected'));
                 $t->protect($t->pdfPath($first), $o['password'], $o['deny'] ?? [], $r['path'], $dir);
 
                 return [[$r], null];
 
             case 'unlock':
-                $r = $out('بدون كلمة مرور');
+                $r = $out(__('unlocked'));
                 $t->unlock($first->disk()->path($first->path), (string) ($o['password'] ?? ''), $r['path'], $dir);
 
                 return [[$r], null];
@@ -286,26 +286,26 @@ class PdfToolController extends Controller
                 if (! is_file($png)) {
                     $request->file('mark')->move($dir, 'mark.png');
                 }
-                $r = $out('علامة مائية');
+                $r = $out(__('watermarked'));
                 $t->watermark($t->pdfPath($first), $png, (bool) ($o['under'] ?? false), $o['pages'] ?? 'all', $r['path'], $dir);
 
                 return [[$r], null];
 
             case 'numbers':
-                $r = $out('مرقّم');
+                $r = $out(__('numbered'));
                 $t->numbers($t->pdfPath($first), $o, $r['path'], $dir);
 
                 return [[$r], null];
 
             case 'to_images':
                 $fmt = $o['format'] ?? 'png';
-                $r = $out('صور', 'zip');
+                $r = $out(__('images'), 'zip');
                 $n = $t->toImages($t->pdfPath($first), $fmt, (int) ($o['dpi'] ?? 150), $r['path'], $dir);
 
-                return [[$r], "{$n} صورة في ملف مضغوط واحد."];
+                return [[$r], __(':n images in one zip file.', ['n' => $n])];
 
             case 'images_to_pdf':
-                $r = $out($files->count() > 1 ? 'صور' : '');
+                $r = $out($files->count() > 1 ? __('images') : '');
                 $t->imagesToPdf($files->map(fn (File $f) => $f->disk()->path($f->path))->all(), $r['path']);
 
                 return [[$r], null];
@@ -324,20 +324,20 @@ class PdfToolController extends Controller
                 $r = $out('', 'docx');
                 $how = $t->toWord($first, $t->pdfPath($first), $r['path']);
 
-                return [[$r], $how === 'text' ? 'حُوِّل النص فقرةً فقرة (التنسيق الأصلي لا يُنقل في هذه الطريقة).' : null];
+                return [[$r], $how === 'text' ? __('The text was converted paragraph by paragraph (this method does not keep the original layout).') : null];
 
             case 'to_text':
                 $r = $out('', 'txt');
                 $text = $t->toTextString($t->pdfPath($first));
                 if (trim($text) === '') {
-                    throw new PdfToolException('لا يوجد نص في الملف؛ إن كان صوراً ممسوحة فانتظر حتى يقرأه التعرف على النصوص.');
+                    throw new PdfToolException(__('The file has no text; if it is scanned images, wait until text recognition reads it.'));
                 }
                 file_put_contents($r['path'], "\u{FEFF}".str_replace("\f", "\n\n", $text));
 
                 return [[$r], null];
         }
 
-        throw new PdfToolException('أداة غير معروفة.');
+        throw new PdfToolException(__('Unknown tool.'));
     }
 
     /**
@@ -354,13 +354,13 @@ class PdfToolController extends Controller
         ]);
         $upload = $request->file('pdf');
         $head = (string) file_get_contents($upload->getRealPath(), false, null, 0, 5);
-        abort_unless($head === '%PDF-', 422, 'الملف ليس PDF.');
+        abort_unless($head === '%PDF-', 422, __('The file is not a PDF.'));
         $quota->assertHasSpace($user, (int) $upload->getSize());
         $dir = storage_path('app/tmp/pdf-tools/'.Str::uuid());
         Fs::ensureDirectoryExists($dir);
         try {
             $upload->move($dir, 'copy.pdf');
-            $name = Str::limit(pathinfo($file->name, PATHINFO_FILENAME), 150, '').' (معبأ).pdf';
+            $name = Str::limit(pathinfo($file->name, PATHINFO_FILENAME), 150, '').' ('.__('filled').').pdf';
             $made = $this->store($user, $this->targetFolder($user, $file), $dir.'/copy.pdf', $name, 'copy', $quota);
         } finally {
             Fs::deleteDirectory($dir);
@@ -422,7 +422,7 @@ class PdfToolController extends Controller
                 default => $kind === 'pdf',
             };
             if (! $ok) {
-                throw ValidationException::withMessages(['files' => '«'.$f->name.'» لا يناسب هذه الأداة.']);
+                throw ValidationException::withMessages(['files' => __('«:name» does not fit this tool.', ['name' => $f->name])]);
             }
         }
     }
@@ -431,12 +431,12 @@ class PdfToolController extends Controller
     private function ranges(array $o, int $count): array
     {
         if ($count < 1) {
-            throw new PdfToolException('الملف بلا صفحات.');
+            throw new PdfToolException(__('The file has no pages.'));
         }
         $list = [];
         if ($o['mode'] === 'each') {
             if ($count > 500) {
-                throw new PdfToolException('الملف أكثر من 500 صفحة؛ قسّمه إلى أجزاء أكبر.');
+                throw new PdfToolException(__('The file has more than 500 pages; split it into parts first.'));
             }
             for ($i = 1; $i <= $count; $i++) {
                 $list[] = (string) $i;
@@ -453,18 +453,18 @@ class PdfToolController extends Controller
                     continue;
                 }
                 if (! preg_match('/^(\d+|z)(?:-(\d+|z))?$/', $part, $m)) {
-                    throw new PdfToolException("المدى «{$part}» غير مفهوم. مثال: 1-3, 5, 8-z");
+                    throw new PdfToolException(__('The range «:part» is not understood. Example: 1-3, 5, 8-z', ['part' => $part]));
                 }
                 $a = $m[1] === 'z' ? $count : (int) $m[1];
                 $b = isset($m[2]) ? ($m[2] === 'z' ? $count : (int) $m[2]) : $a;
                 if ($a < 1 || $b < 1 || $a > $count || $b > $count) {
-                    throw new PdfToolException("المدى «{$part}» خارج الملف (عدد صفحاته {$count}).");
+                    throw new PdfToolException(__('The range «:part» is outside the file (it has :count pages).', ['part' => $part, 'count' => $count]));
                 }
                 $list[] = $a === $b ? (string) $a : "{$a}-{$b}";
             }
         }
         if (! $list || count($list) > 500) {
-            throw new PdfToolException('حدّد صفحات للتقسيم.');
+            throw new PdfToolException(__('Choose pages to split.'));
         }
 
         return $list;
@@ -484,7 +484,7 @@ class PdfToolController extends Controller
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
         $found = File::whereIn('id', $ids)->whereNull('deleted_at')->get()->keyBy('id');
-        $files = collect($ids)->map(fn ($id) => $found[$id] ?? abort(404, 'ملف غير موجود.'));
+        $files = collect($ids)->map(fn ($id) => $found[$id] ?? abort(404, __('File not found.')));
         foreach ($files as $f) {
             abort_unless($user->can('view', $f), 403);
         }
@@ -522,7 +522,7 @@ class PdfToolController extends Controller
         $disk->makeDirectory((string) $user->id);
         // rename() fails across drives (Windows: the data folder may be on another disk).
         if (! @rename($path, $disk->path($relative)) && ! copy($path, $disk->path($relative))) {
-            throw new PdfToolException('تعذّر حفظ النتيجة.');
+            throw new PdfToolException(__('The result could not be saved.'));
         }
         $size = (int) filesize($disk->path($relative));
 
@@ -541,7 +541,7 @@ class PdfToolController extends Controller
             'size' => $size,
         ]);
         $quota->increment($user, $size);
-        ActivityLog::record('file.uploaded', "أنشأ الملف \"{$file->name}\" بأدوات PDF", $file);
+        ActivityLog::record('file.uploaded', __('Created file ":name" with the PDF tools', ['name' => $file->name]), $file);
         if (in_array($ext, ['pdf', 'docx', 'txt', 'xlsx', 'pptx'], true)) {
             ExtractFileText::dispatch($file->id);
             GenerateThumbnail::dispatch($file->id);

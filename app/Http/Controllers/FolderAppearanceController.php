@@ -22,7 +22,7 @@ class FolderAppearanceController extends Controller
     {
         $this->authorize('update', $folder);
         if (! $request->user()->canPerform('rename_folder')) {
-            throw new AuthorizationException('لا تملك صلاحية تعديل مظهر المجلد.');
+            throw new AuthorizationException(__('You do not have permission to change the folder look.'));
         }
 
         $data = $request->validate([
@@ -33,10 +33,10 @@ class FolderAppearanceController extends Controller
             'remove_logo' => ['sometimes', 'boolean'],
             'remove_cover' => ['sometimes', 'boolean'],
         ], [
-            'logo.max' => 'حجم الشعار يجب ألا يتجاوز 3 ميغابايت.',
-            'cover.max' => 'حجم صورة الغلاف يجب ألا يتجاوز 8 ميغابايت.',
-            'logo.mimes' => 'الشعار يجب أن يكون صورة PNG أو JPG أو WEBP أو SVG.',
-            'cover.mimes' => 'صورة الغلاف يجب أن تكون PNG أو JPG أو WEBP.',
+            'logo.max' => __('The logo must not be larger than 3 MB.'),
+            'cover.max' => __('The cover image must not be larger than 8 MB.'),
+            'logo.mimes' => __('The logo must be a PNG, JPG, WEBP or SVG image.'),
+            'cover.mimes' => __('The cover image must be PNG, JPG or WEBP.'),
         ]);
 
         $changes = [];
@@ -57,9 +57,9 @@ class FolderAppearanceController extends Controller
         }
 
         $folder->forceFill($changes)->save();
-        ActivityLog::record('folder.appearance', "غيّر مظهر المجلد \"{$folder->name}\"", $folder);
+        ActivityLog::record('folder.appearance', __('Changed the look of folder ":name"', ['name' => $folder->name]), $folder);
 
-        return back()->with('success', 'تم حفظ مظهر المجلد.');
+        return back()->with('success', __('Folder look saved.'));
     }
 
     public function logo(Request $request, Folder $folder): BinaryFileResponse

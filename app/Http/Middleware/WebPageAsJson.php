@@ -47,7 +47,7 @@ class WebPageAsJson
                 return new JsonResponse(['message' => $bag->first(), 'errors' => $bag->toArray()], 422);
             }
 
-            return new JsonResponse(['message' => $message ?? 'تم.']);
+            return new JsonResponse(['message' => $message ?? __('Done.')]);
         }
 
         return $response;

@@ -1,5 +1,5 @@
 @component('mail::message')
 {{ $message }}
 
-شكراً لاستخدامك {{ config('app.name') }}.
+{{ __('Thank you for using :app.', ['app' => config('app.name')]) }}
 @endcomponent

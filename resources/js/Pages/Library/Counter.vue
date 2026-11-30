@@ -4,6 +4,7 @@ import { Head } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import LibraryTabs from '@/Components/Library/LibraryTabs.vue';
 import { useTrans } from '@/Composables/useTrans';
+import { useMoney } from '@/Composables/useMoney';
 import { QrCodeIcon, UserIcon, XMarkIcon, ArrowUturnLeftIcon, ArrowRightCircleIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
 
 const { t } = useTrans();
@@ -22,7 +23,7 @@ const results = ref([]);
 let searchTimer;
 
 const typeLabel = (type) => ({ student: t('library.type.student', 'طالب'), teacher: t('library.type.teacher', 'تدريسي'), staff: t('library.type.staff', 'موظف') })[type] ?? type;
-const money = (n) => `${Number(n || 0).toLocaleString('en-US')} ${t('library.currency', 'د.ع')}`;
+const { money } = useMoney();
 
 function focusScan() { nextTick(() => scanInput.value?.focus()); }
 onMounted(focusScan);

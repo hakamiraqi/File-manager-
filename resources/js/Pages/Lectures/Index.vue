@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale } from '@/lib/locale';
 import { computed, onMounted, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -16,7 +17,7 @@ const props = defineProps({
 });
 
 const { t } = useTrans();
-const nf = new Intl.NumberFormat(document.documentElement.lang || 'ar');
+const nf = new Intl.NumberFormat(uiLocale());
 const tab = ref('folders');
 const q = ref('');
 const sort = ref('newest');
@@ -77,7 +78,7 @@ function siblings(video) {
 
 const isNew = (v) => v.created_at && Date.now() - new Date(v.created_at) < 7 * 86400000;
 const mb = (bytes) => (bytes >= 1073741824 ? `${(bytes / 1073741824).toFixed(1)} GB` : `${Math.round(bytes / 1048576)} MB`);
-const ago = (iso) => (iso ? new Date(iso).toLocaleDateString(document.documentElement.lang || 'ar', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+const ago = (iso) => (iso ? new Date(iso).toLocaleDateString(uiLocale(), { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 function clock(s) {
     s = Math.floor(s);
     const h = Math.floor(s / 3600);

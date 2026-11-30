@@ -25,7 +25,7 @@ class ReaderAiController extends Controller
         $this->authorize('view', $file);
         abort_unless($request->user()->canPerform('view'), 403);
         if (! AiClient::enabled()) {
-            return response()->json(['message' => 'المساعد الذكي غير مفعّل. يضيف المدير مفتاحه في الإعدادات.'], 422);
+            return response()->json(['message' => __('The AI assistant is not enabled. The admin adds its key in the settings.')], 422);
         }
         $d = $request->validate([
             'action' => ['required', 'in:summarize,translate,explain,ask'],
@@ -46,12 +46,12 @@ class ReaderAiController extends Controller
         if ($scope === 'file' || $d['action'] === 'ask') {
             $text = trim((string) $file->content_text);
             if ($text === '') {
-                return response()->json(['message' => 'لم يُستخرج نص هذا الملف بعد (إن كان صوراً ممسوحة فانتظر التعرف على النصوص).'], 422);
+                return response()->json(['message' => __('The text of this file has not been extracted yet (if it is scanned images, wait for text recognition).')], 422);
             }
             $cut = mb_strlen($text) > self::MAX_FILE_CHARS;
             $text = mb_substr($text, 0, self::MAX_FILE_CHARS).($cut ? "\n[…]" : '');
         } elseif ($text === '') {
-            return response()->json(['message' => 'لا يوجد نص في هذا الجزء.'], 422);
+            return response()->json(['message' => __('There is no text in this part.')], 422);
         }
 
         $system = "You are the reading assistant inside Masmari (مسماري), a university library platform. Answer in {$answerIn} unless asked to translate. "
@@ -80,7 +80,7 @@ class ReaderAiController extends Controller
                 default: // ask
                     $question = trim((string) ($d['question'] ?? ''));
                     if ($question === '') {
-                        return response()->json(['message' => 'اكتب سؤالك.'], 422);
+                        return response()->json(['message' => __('Type your question.')], 422);
                     }
                     $messages = [['role' => 'user', 'content' => $doc."\n\nI will ask questions about this document."], ['role' => 'assistant', 'content' => 'Ready.']];
                     foreach ($d['history'] ?? [] as $h) {

@@ -14,7 +14,7 @@ use Inertia\Response;
 class SettingController extends Controller
 {
     private const DEFAULTS = [
-        'site_name' => 'مسماري',
+        'site_name' => 'Masmari',
         'logo_path' => null,
         'header_image_path' => null,
         'registration_enabled' => '1',
@@ -50,7 +50,7 @@ class SettingController extends Controller
         $settings = array_merge(self::DEFAULTS, Setting::all_settings());
         // The AI key never goes back to the browser: only whether one is saved.
         $settings['ai_api_key_set'] = filled($settings['ai_api_key'] ?? null);
-        unset($settings['ai_api_key']);
+        unset($settings['ai_api_key'], $settings['license_code']);
 
         return Inertia::render('Admin/Settings', [
             'settings' => $settings,
@@ -135,8 +135,8 @@ class SettingController extends Controller
 
         Setting::setMany($data);
 
-        ActivityLog::record('admin.settings_updated', 'حدّث إعدادات النظام العامة');
+        ActivityLog::record('admin.settings_updated', __('Updated general settings'));
 
-        return back()->with('success', 'تم حفظ الإعدادات.');
+        return back()->with('success', __('Settings saved.'));
     }
 }

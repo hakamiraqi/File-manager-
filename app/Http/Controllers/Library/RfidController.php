@@ -63,7 +63,7 @@ class RfidController extends Controller
         $request->validate(['code' => ['required', 'string', 'max:128']]);
         $copy = BookCopy::findByCode($request->string('code'));
         if (! $copy) {
-            throw ValidationException::withMessages(['code' => 'لا توجد نسخة بهذا الرمز.']);
+            throw ValidationException::withMessages(['code' => __('No copy has this code.')]);
         }
 
         return response()->json(['copy' => $this->copyRow($copy->load('book:id,title,authors,section_id'))]);
@@ -81,7 +81,7 @@ class RfidController extends Controller
         $copy = BookCopy::findOrFail($data['copy_id']);
 
         if ($tag === $copy->barcode) {
-            throw ValidationException::withMessages(['tag' => 'هذا باركود النسخة نفسها، امسح شريحة RFID.']);
+            throw ValidationException::withMessages(['tag' => __('This is the copy barcode itself; scan the RFID tag.')]);
         }
         // A barcode scanned here means the librarian moved on to another copy.
         $byBarcode = BookCopy::with('book:id,title,authors,section_id')->where('barcode', $tag)->first();
@@ -93,13 +93,13 @@ class RfidController extends Controller
         if ($other && ! ($data['move'] ?? false)) {
             return response()->json([
                 'conflict' => true,
-                'message' => "هذه الشريحة مربوطة بالنسخة {$other->barcode} ({$other->book?->title}).",
+                'message' => __('This tag is linked to copy :barcode (:title).', ['barcode' => $other->barcode, 'title' => $other->book?->title]),
             ], 409);
         }
         $other?->update(['rfid_tag' => null]);
         $copy->update(['rfid_tag' => $tag]);
 
-        ActivityLog::record('library.rfid', "ربط شريحة RFID بالنسخة {$copy->barcode}");
+        ActivityLog::record('library.rfid', __('Linked an RFID tag to copy :barcode', ['barcode' => $copy->barcode]));
 
         return response()->json(['copy' => $this->copyRow($copy->load('book:id,title,authors,section_id'))]);
     }
@@ -242,7 +242,7 @@ class RfidController extends Controller
             return $this->copyRow($c) + ['from' => $from];
         });
         if ($moved->isNotEmpty()) {
-            ActivityLog::record('library.shelving', "توزيع على الرفوف: {$moved->count()} نسخة إلى الرف {$text}");
+            ActivityLog::record('library.shelving', __('Shelving: :n copies to shelf :shelf', ['n' => $moved->count(), 'shelf' => $text]));
         }
 
         return response()->json([
@@ -274,8 +274,8 @@ class RfidController extends Controller
         $count = BookCopy::whereIn('id', $data['copy_ids'])->whereIn('status', $from)->update(['status' => $data['status']]);
 
         ActivityLog::record('library.inventory', $data['status'] === BookCopy::LOST
-            ? "الجرد: تعليم {$count} نسخة كمفقودة"
-            : "الجرد: إرجاع {$count} نسخة مفقودة إلى المتاح");
+            ? __('Inventory: :count copies marked lost', ['count' => $count])
+            : __('Inventory: :count lost copies back to available', ['count' => $count]));
 
         return response()->json(['updated' => $count]);
     }

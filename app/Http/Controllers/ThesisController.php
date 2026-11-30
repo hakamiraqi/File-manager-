@@ -45,8 +45,8 @@ class ThesisController extends Controller
             'filters' => $filters,
             'facets' => $this->catalog->facets($user),
             'presets' => $this->catalog->presets(),
-            'degreeLabels' => ThesisCatalog::DEGREE_LABELS,
-            'languageLabels' => ThesisCatalog::LANGUAGE_LABELS,
+            'degreeLabels' => ThesisCatalog::degreeLabels(),
+            'languageLabels' => ThesisCatalog::languageLabels(),
             'canImport' => (bool) $user?->canPerform('new_folder'),
             'oaiEnabled' => Setting::get('oai_enabled', '1') === '1',
         ]);
@@ -73,7 +73,7 @@ class ThesisController extends Controller
         return response()->streamDownload(function () use ($theses, $columns) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [...array_values($columns), 'رابط المجلد']);
+            fputcsv($out, [...array_values($columns), __('Folder link')]);
             foreach ($theses as $t) {
                 fputcsv($out, [...array_map(fn ($field) => $this->exportValue($t, $field), array_keys($columns)), route('dashboard', ['folder' => $t->id])]);
             }
@@ -87,7 +87,7 @@ class ThesisController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, array_values(ThesisCatalog::exportColumns()));
-            fputcsv($out, ['أثر المضمضة بالكلورهيكسيدين على اللويحة الجرثومية', 'أحمد علي حسن', 'ماجستير', 'أ.د. محمد جاسم', '', '', 'طب الأسنان الوقائي', 'طب الأسنان', 'كلورهيكسيدين، لويحة', '2024', '2024-06-15', 'العربية', '120', '', '']);
+            fputcsv($out, ['Effect of chlorhexidine mouthwash on dental plaque', 'Sara Ahmed', 'Master', 'Prof. John Smith', '', '', 'Preventive dentistry', 'Dentistry', 'chlorhexidine, plaque', '2024', '2024-06-15', 'English', '120', '', '']);
             fclose($out);
         }, 'theses-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
@@ -97,12 +97,12 @@ class ThesisController extends Controller
     {
         $user = $request->user();
         if (! $user->canPerform('new_folder')) {
-            throw new AuthorizationException('لا تملك صلاحية إنشاء مجلدات جديدة.');
+            throw new AuthorizationException(__('You do not have permission to create folders.'));
         }
         $request->validate([
             'file' => ['required', 'file', 'max:20480', 'mimes:xlsx,csv,txt'],
             'parent_id' => ['nullable', 'integer', 'exists:folders,id'],
-        ], ['file.mimes' => 'الملف يجب أن يكون Excel (.xlsx) أو CSV.']);
+        ], ['file.mimes' => __('The file must be Excel (.xlsx) or CSV.')]);
 
         $parentId = $request->integer('parent_id') ?: null;
         if ($parentId) {
@@ -112,11 +112,11 @@ class ThesisController extends Controller
         $file = $request->file('file');
         $rows = $reader->read($file->getRealPath(), $file->getClientOriginalExtension());
         if (count($rows) < 2) {
-            return back()->withErrors(['file' => 'الملف فارغ أو لا يحتوي صف عناوين للأعمدة.']);
+            return back()->withErrors(['file' => __('The file is empty or has no header row.')]);
         }
         $map = $this->mapHeader(array_shift($rows));
         if (! isset($map['thesis_title'])) {
-            return back()->withErrors(['file' => 'لم أجد عمود «عنوان الرسالة» في الصف الأول.']);
+            return back()->withErrors(['file' => __('No «Thesis title» column was found in the first row.')]);
         }
 
         $existing = Folder::where('folder_type', 'thesis')->pluck('thesis_title')
@@ -153,11 +153,11 @@ class ThesisController extends Controller
             }
         });
 
-        ActivityLog::record('thesis.imported', "استورد {$added} رسالة من ملف");
+        ActivityLog::record('thesis.imported', __('Imported :added theses from a file', ['added' => $added]));
 
-        $message = "تمت إضافة {$added} رسالة.";
+        $message = __(':added theses added.', ['added' => $added]);
         if ($skipped) {
-            $message .= ' تخطّيت '.count($skipped).' مكرّرة (الصفوف: '.implode('، ', array_slice($skipped, 0, 15)).(count($skipped) > 15 ? '…' : '').').';
+            $message .= ' '.__('Skipped :n duplicates (rows: :rows).', ['n' => count($skipped), 'rows' => implode(', ', array_slice($skipped, 0, 15)).(count($skipped) > 15 ? '…' : '')]);
         }
 
         return back()->with('success', $message);
@@ -193,8 +193,8 @@ class ThesisController extends Controller
     private function exportValue(Folder $f, string $field): string
     {
         return match ($field) {
-            'degree' => ThesisCatalog::DEGREE_LABELS[$f->degree] ?? '',
-            'language' => ThesisCatalog::LANGUAGE_LABELS[$f->language] ?? '',
+            'degree' => ThesisCatalog::degreeLabels()[$f->degree] ?? '',
+            'language' => ThesisCatalog::languageLabels()[$f->language] ?? '',
             'defense_date' => $f->defense_date?->format('Y-m-d') ?? '',
             default => (string) $f->{$field},
         };
@@ -204,7 +204,8 @@ class ThesisController extends Controller
     private function mapHeader(array $header): array
     {
         $byLabel = [];
-        foreach (ThesisCatalog::exportColumns() as $field => $label) {
+        // Headers are recognised in English, Arabic and the current language.
+        foreach ([...ThesisCatalog::exportColumns('en'), ...ThesisCatalog::exportColumns('ar'), ...ThesisCatalog::exportColumns()] as $field => $label) {
             $byLabel[ThesisCatalog::normalize($label)] = $field;
             $byLabel[ThesisCatalog::normalize(str_replace('_', ' ', $field))] = $field;
         }

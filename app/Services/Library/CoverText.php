@@ -25,7 +25,7 @@ class CoverText
     /** @return array{lines: list<array{text: string, size: int}>, text: string, title: ?string, isbn: ?string} */
     public function read(string $imagePath): array
     {
-        $bin = $this->engine->tesseract() ?? throw new RuntimeException('برنامج التعرف على النصوص (Tesseract) غير مثبت على الخادم.');
+        $bin = $this->engine->tesseract() ?? throw new RuntimeException(__('The text recognition program (Tesseract) is not installed on the server.'));
         $installed = $this->engine->installedLanguages();
         $wanted = explode('+', OcrSettings::get('ocr_languages') ?: 'ara+eng');
         $langs = implode('+', ($installed ? array_values(array_intersect($wanted, $installed)) : $wanted) ?: ['eng']);
@@ -33,7 +33,7 @@ class CoverText
         // --psm 11: scattered text, as on a cover, not paragraphs.
         $r = Process::timeout(60)->run([$bin, $imagePath, 'stdout', '-l', $langs, '--psm', '11', 'tsv']);
         if (! $r->successful() && trim($r->output()) === '') {
-            throw new RuntimeException('تعذّر استخراج النص من الصورة.');
+            throw new RuntimeException(__('Could not extract text from the image.'));
         }
 
         $lines = self::lines($r->output());

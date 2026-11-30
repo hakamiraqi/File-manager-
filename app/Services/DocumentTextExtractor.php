@@ -10,8 +10,7 @@ use ZipArchive;
 
 /**
  * Extracts plain text from an uploaded document so it can be searched by
- * content, not just filename — the "library catalog" search VFM doesn't
- * offer. Every format is best-effort: a corrupt, encrypted, or unsupported
+ * content, not just filename (a "library catalog" style search). Every format is best-effort: a corrupt, encrypted, or unsupported
  * file simply yields no text instead of failing the upload.
  *
  * PowerPoint (.pptx) is parsed by hand (it's just a zip of XML files) rather

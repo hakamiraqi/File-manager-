@@ -42,10 +42,10 @@ class LoadMonitor
         $maxUsers = OcrSettings::int('ocr_max_users');
 
         return match (true) {
-            $s['cpu'] !== null && $maxCpu > 0 && $s['cpu'] > $maxCpu => "المعالج مشغول ({$s['cpu']}% والحد {$maxCpu}%)",
-            $s['ram_free_mb'] !== null && $minRam > 0 && $s['ram_free_mb'] < $minRam => "الذاكرة الحرة قليلة ({$s['ram_free_mb']} ميغا والحد {$minRam})",
-            $s['disk_free_gb'] !== null && $minDisk > 0 && $s['disk_free_gb'] < $minDisk => "المساحة الحرة قليلة ({$s['disk_free_gb']} غيغا والحد {$minDisk})",
-            $maxUsers > 0 && $s['active_users'] > $maxUsers => "عدد المستخدمين الآن {$s['active_users']} والحد {$maxUsers}",
+            $s['cpu'] !== null && $maxCpu > 0 && $s['cpu'] > $maxCpu => __('The processor is busy (:cpu%, limit :maxCpu%)', ['cpu' => $s['cpu'], 'maxCpu' => $maxCpu]),
+            $s['ram_free_mb'] !== null && $minRam > 0 && $s['ram_free_mb'] < $minRam => __('Free memory is low (:ram_free_mb MB, limit :minRam)', ['ram_free_mb' => $s['ram_free_mb'], 'minRam' => $minRam]),
+            $s['disk_free_gb'] !== null && $minDisk > 0 && $s['disk_free_gb'] < $minDisk => __('Free disk space is low (:disk_free_gb GB, limit :minDisk)', ['disk_free_gb' => $s['disk_free_gb'], 'minDisk' => $minDisk]),
+            $maxUsers > 0 && $s['active_users'] > $maxUsers => __('Users online now: :active_users, limit :maxUsers', ['active_users' => $s['active_users'], 'maxUsers' => $maxUsers]),
             default => null,
         };
     }

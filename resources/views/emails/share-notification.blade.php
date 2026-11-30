@@ -1,19 +1,19 @@
 @component('mail::message')
-# تمت مشاركة ملف معك
+# {{ __('A file was shared with you') }}
 
-قام **{{ $senderName }}** بمشاركة "{{ $itemName }}" معك عبر {{ config('app.name') }}.
+{!! __('**:sender** shared ":item" with you on :app.', ['sender' => e($senderName), 'item' => e($itemName), 'app' => e(config('app.name'))]) !!}
 
 @if($message)
 > {{ $message }}
 @endif
 
 @component('mail::button', ['url' => $url])
-عرض / تنزيل
+{{ __('View / download') }}
 @endcomponent
 
 @if($expiresAt)
-ينتهي هذا الرابط في {{ $expiresAt->translatedFormat('d F Y، H:i') }}.
+{{ __('This link expires on :date.', ['date' => $expiresAt->translatedFormat('d F Y, H:i')]) }}
 @endif
 
-شكراً لاستخدامك {{ config('app.name') }}.
+{{ __('Thank you for using :app.', ['app' => config('app.name')]) }}
 @endcomponent

@@ -2,6 +2,31 @@
 
 return [
 
+    // Local time zone of the people using this installation: schedules,
+    // day-based reports and dates written into messages use it.
+    'timezone' => env('MASMARI_TIMEZONE', 'Asia/Baghdad'),
+
+    // Currency of library fines (ISO code, translated to a local symbol).
+    'currency' => env('MASMARI_CURRENCY', 'IQD'),
+
+    // Public demo: sign-in details are shown on the login page, settings
+    // that could lock visitors out are read-only, and the data is wiped and
+    // re-seeded every night (php artisan masmari:demo-reset).
+    'demo' => [
+        'enabled' => (bool) env('MASMARI_DEMO', false),
+        'email' => env('MASMARI_DEMO_EMAIL', 'admin@demo.test'),
+        'password' => env('MASMARI_DEMO_PASSWORD', 'demo1234'),
+    ],
+
+    // Envato purchase-code activation. `server` is the licence server the
+    // installation asks (the author's own Masmari site); the token and item
+    // id are set only on that server, never on a buyer's site.
+    'license' => [
+        'server' => env('MASMARI_LICENSE_SERVER', ''),
+        'envato_token' => env('ENVATO_PERSONAL_TOKEN'),
+        'envato_item_id' => env('ENVATO_ITEM_ID'),
+    ],
+
     // Storage disk used to physically store uploaded files.
     'disk' => env('FILENEST_DISK', 'filemanager'),
 

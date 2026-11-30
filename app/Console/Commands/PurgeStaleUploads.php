@@ -9,7 +9,7 @@ class PurgeStaleUploads extends Command
 {
     protected $signature = 'filenest:purge-stale-uploads';
 
-    protected $description = 'تنظيف جلسات الرفع المجزّأ المهجورة وأجزائها المؤقتة';
+    protected $description = 'Clean up abandoned chunked-upload sessions and their temporary parts';
 
     public function handle(): int
     {
@@ -24,7 +24,7 @@ class PurgeStaleUploads extends Command
             $session->delete();
         }
 
-        $this->info("تم تنظيف {$sessions->count()} جلسة رفع متروكة.");
+        $this->info("Cleaned up {$sessions->count()} abandoned upload sessions.");
 
         return self::SUCCESS;
     }

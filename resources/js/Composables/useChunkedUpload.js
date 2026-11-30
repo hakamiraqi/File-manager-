@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { useTrans } from '@/Composables/useTrans';
 
 const STORAGE_KEY = 'filenest_pending_uploads';
 
@@ -35,8 +36,7 @@ function forgetPending(identifier) {
 /**
  * Tracks one or more concurrent uploads, each split into fixed-size chunks
  * so large files never hit PHP's upload_max_filesize / post_max_size and
- * a dropped connection only has to retry the last chunk (mirrors VFM's
- * "chunked uploads using the HTML5 file API" behaviour), plus:
+ * a dropped connection only has to retry the last chunk, plus:
  *
  *  - a visible per-file progress bar with pause/resume/cancel controls;
  *  - automatic retry of a single failed chunk before giving up;
@@ -50,6 +50,7 @@ export function isZipName(name) {
 }
 
 export function useChunkedUpload({ onUploaded } = {}) {
+    const { t } = useTrans();
     const uploads = reactive([]);
 
     // Snapshot of unfinished uploads left behind by a previous page load,
@@ -143,7 +144,7 @@ export function useChunkedUpload({ onUploaded } = {}) {
         } catch (e) {
             if (entry.status === 'paused' || entry.status === 'cancelled') return;
             entry.status = 'error';
-            entry.error = e.response?.data?.message ?? 'فشل رفع الملف. اضغط استئناف للمحاولة مجدداً.';
+            entry.error = e.response?.data?.message ?? t('upload.failed_retry', 'Upload failed. Press resume to try again.');
         }
     }
 

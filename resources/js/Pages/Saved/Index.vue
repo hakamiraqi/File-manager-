@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale, appTz } from '@/lib/locale';
 import { computed, ref, onMounted } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -100,8 +101,8 @@ function forget(id = null) {
     router.delete(route('saved.downloads.forget'), { data: id ? { id } : {}, preserveScroll: true });
 }
 
-const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString(page.props.appSettings?.locale === 'en' ? 'en-GB' : 'ar-IQ', { timeZone: 'Asia/Baghdad', year: 'numeric', month: 'short', day: 'numeric' }) : '');
-const nf = new Intl.NumberFormat('ar-IQ');
+const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString(uiLocale(), { timeZone: appTz(), year: 'numeric', month: 'short', day: 'numeric' }) : '');
+const nf = new Intl.NumberFormat(uiLocale());
 </script>
 
 <template>

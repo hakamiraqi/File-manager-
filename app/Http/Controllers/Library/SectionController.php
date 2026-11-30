@@ -34,20 +34,20 @@ class SectionController extends Controller
         $section = LibrarySection::create($data);
         $this->applyCover($request, $section);
 
-        return back()->with('success', 'تمت إضافة القسم.');
+        return back()->with('success', __('Section added.'));
     }
 
     public function update(Request $request, LibrarySection $section): RedirectResponse
     {
         $data = $this->validated($request);
         if (($data['parent_id'] ?? null) && in_array((int) $data['parent_id'], $section->descendantIds(), true)) {
-            return back()->withErrors(['parent_id' => 'لا يمكن وضع القسم داخل نفسه.']);
+            return back()->withErrors(['parent_id' => __('A section cannot be placed inside itself.')]);
         }
 
         $section->update($data);
         $this->applyCover($request, $section);
 
-        return back()->with('success', 'تم حفظ القسم.');
+        return back()->with('success', __('Section saved.'));
     }
 
     public function destroy(LibrarySection $section): RedirectResponse
@@ -58,7 +58,7 @@ class SectionController extends Controller
         $this->covers->delete($section->cover_path);
         $section->delete();
 
-        return back()->with('success', 'تم حذف القسم ونُقلت كتبه إلى القسم الأعلى.');
+        return back()->with('success', __('Section deleted; its books moved to the parent section.'));
     }
 
     private function validated(Request $request): array

@@ -31,12 +31,12 @@ const TYPE_LABELS = {
     audio: t('analytics.type.audio', 'صوت'), archive: t('analytics.type.archive', 'أرشيفات مضغوطة'), other: t('analytics.type.other', 'أخرى'),
 };
 const FIELD_LABELS = {
-    'thesis.thesis_title': 'عنوان الرسالة', 'thesis.researcher_name': 'اسم الباحث', 'thesis.degree': 'الدرجة',
-    'thesis.supervisor_name': 'المشرف', 'thesis.publication_year': 'سنة النشر', 'thesis.department': 'القسم',
-    'thesis.subject': 'الموضوع', 'thesis.keywords': 'الكلمات المفتاحية', 'thesis.abstract': 'المستخلص',
-    'thesis.defense_date': 'تاريخ المناقشة', 'thesis.language': 'اللغة', 'thesis.pages': 'عدد الصفحات',
-    'book.title': 'عنوان الكتاب', 'book.authors': 'المؤلفون', 'book.isbn': 'ISBN', 'book.publisher': 'الناشر',
-    'book.year': 'سنة الكتاب', 'book.language': 'لغة الكتاب', 'book.section_id': 'القسم/الرف', 'book.description': 'وصف الكتاب',
+    'thesis.thesis_title': t('analytics.field.thesis_thesis_title', 'Thesis title'), 'thesis.researcher_name': t('analytics.field.thesis_researcher_name', 'Researcher'), 'thesis.degree': t('analytics.field.thesis_degree', 'Degree'),
+    'thesis.supervisor_name': t('analytics.field.thesis_supervisor_name', 'Supervisor'), 'thesis.publication_year': t('analytics.field.thesis_publication_year', 'Publication year'), 'thesis.department': t('analytics.field.thesis_department', 'Department'),
+    'thesis.subject': t('analytics.field.thesis_subject', 'Subject'), 'thesis.keywords': t('analytics.field.thesis_keywords', 'Keywords'), 'thesis.abstract': t('analytics.field.thesis_abstract', 'Abstract'),
+    'thesis.defense_date': t('analytics.field.thesis_defense_date', 'Defence date'), 'thesis.language': t('analytics.field.thesis_language', 'Language'), 'thesis.pages': t('analytics.field.thesis_pages', 'Pages'),
+    'book.title': t('analytics.field.book_title', 'Book title'), 'book.authors': t('analytics.field.book_authors', 'Authors'), 'book.isbn': 'ISBN', 'book.publisher': t('analytics.field.book_publisher', 'Publisher'),
+    'book.year': t('analytics.field.book_year', 'Book year'), 'book.language': t('analytics.field.book_language', 'Book language'), 'book.section_id': t('analytics.field.book_section_id', 'Section/shelf'), 'book.description': t('analytics.field.book_description', 'Book description'),
 };
 const PRESETS = [
     ['today', t('analytics.p.today', 'اليوم')],
@@ -52,7 +52,7 @@ const PRESETS = [
     ['this_year', t('analytics.p.this_year', 'هذه السنة')],
     ['custom', t('analytics.p.custom', 'فترة مخصصة')],
 ];
-const WEEKDAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+const WEEKDAYS = [t('day.sat', 'Saturday'), t('day.sun', 'Sunday'), t('day.mon', 'Monday'), t('day.tue', 'Tuesday'), t('day.wed', 'Wednesday'), t('day.thu', 'Thursday'), t('day.fri', 'Friday')];
 
 const f = reactive({ preset: props.filters.preset, from: props.filters.from, to: props.filters.to, user: props.filters.user ?? '', role: props.filters.role ?? '' });
 const loading = ref(false);

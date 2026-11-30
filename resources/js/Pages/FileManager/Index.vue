@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale } from '@/lib/locale';
 import { ref, reactive, computed, watch } from 'vue';
 import { Head, Link, router, usePage, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -335,7 +336,7 @@ function setViewMode(mode) {
 function formatDate(value) {
     if (!value) return '';
     try {
-        return new Date(value).toLocaleDateString(page.props.appSettings?.locale === 'en' ? 'en-GB' : 'ar-IQ', { year: 'numeric', month: 'short', day: 'numeric' });
+        return new Date(value).toLocaleDateString(uiLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
     } catch {
         return '';
     }
@@ -597,7 +598,7 @@ function uploadFromUrl() {
                 class="mb-4"
                 :look="look"
                 :title="currentFolder.name"
-                :subtitle="themeByKey(look.theme)?.name || ''"
+                :subtitle="look.theme ? t('theme.' + look.theme, themeByKey(look.theme)?.name || '') : ''"
             >
                 <button
                     v-if="can.rename_folder"

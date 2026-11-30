@@ -92,7 +92,7 @@ class User extends Authenticatable
 
     /**
      * Every non-admin role is governed by the admin-configurable permission
-     * matrix; admins always pass (they are the superuser role, like VFM's
+     * matrix; admins always pass (they are the superuser role, as is the
      * master admin) and every admin capability check below defaults to
      * true for the master admin regardless of the stored flag value.
      */

@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale, appTz } from '@/lib/locale';
 import { computed, ref, onMounted } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -92,7 +93,7 @@ function removeAvatar() {
 }
 
 // Numbers
-const nf = new Intl.NumberFormat('ar-IQ');
+const nf = new Intl.NumberFormat(uiLocale());
 function bytes(n) {
     if (!n) return '0';
     const u = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -101,8 +102,8 @@ function bytes(n) {
 }
 function date(iso, withTime = false) {
     if (!iso) return '—';
-    return new Date(iso).toLocaleString('ar-IQ', {
-        timeZone: 'Asia/Baghdad', year: 'numeric', month: 'long', day: 'numeric',
+    return new Date(iso).toLocaleString(uiLocale(), {
+        timeZone: appTz(), year: 'numeric', month: 'long', day: 'numeric',
         ...(withTime ? { hour: 'numeric', minute: '2-digit' } : {}),
     });
 }

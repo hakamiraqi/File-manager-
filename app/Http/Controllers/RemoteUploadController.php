@@ -18,7 +18,7 @@ class RemoteUploadController extends Controller
         }
 
         if (! $request->user()->canPerform('upload')) {
-            throw new AuthorizationException('لا تملك صلاحية رفع الملفات.');
+            throw new AuthorizationException(__('You do not have permission to upload files.'));
         }
 
         $data = $request->validate([

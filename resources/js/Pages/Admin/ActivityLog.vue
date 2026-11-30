@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale, appTz } from '@/lib/locale';
 import { computed, reactive, ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -97,12 +98,12 @@ const activeCount = computed(() => ['user', 'role', 'kind', 'action', 'q'].filte
 const exportUrl = computed(() => route('admin.activity.export', query()));
 
 // Actions offered in the detail select: those of the chosen kind, or all.
-const actionOptions = computed(() => Object.entries(props.labels).sort((a, b) => a[1].localeCompare(b[1], 'ar')));
+const actionOptions = computed(() => Object.entries(props.labels).sort((a, b) => a[1].localeCompare(b[1], uiLocale())));
 
 // Group the page's entries by Baghdad day.
-const dayFmt = new Intl.DateTimeFormat('ar-IQ', { timeZone: 'Asia/Baghdad', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' });
-const timeFmt = new Intl.DateTimeFormat('ar-IQ', { timeZone: 'Asia/Baghdad', hour: 'numeric', minute: '2-digit' });
+const dayFmt = new Intl.DateTimeFormat(uiLocale(), { timeZone: appTz(), weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: appTz() });
+const timeFmt = new Intl.DateTimeFormat(uiLocale(), { timeZone: appTz(), hour: 'numeric', minute: '2-digit' });
 const todayKey = keyFmt.format(new Date());
 const yesterdayKey = keyFmt.format(new Date(Date.now() - 86400000));
 const groups = computed(() => {
@@ -134,7 +135,7 @@ function subjectLink(s) {
     if (s.type === 'file') return route('dashboard', s.folder_id ? { folder: s.folder_id } : {});
     return null;
 }
-const nf = new Intl.NumberFormat('ar-IQ');
+const nf = new Intl.NumberFormat(uiLocale());
 </script>
 
 <template>
@@ -259,7 +260,7 @@ const nf = new Intl.NumberFormat('ar-IQ');
                             <ChevronDownIcon class="mt-1 h-4 w-4 shrink-0 text-gray-300 transition" :class="open === log.id ? 'rotate-180' : ''" />
                         </button>
                         <div v-if="open === log.id" class="grid gap-2 bg-gray-50 px-4 py-3 text-xs text-gray-600 dark:bg-gray-900/40 dark:text-gray-300 sm:grid-cols-2">
-                            <div><span class="text-gray-400">{{ t('activity.when', 'الوقت') }}:</span> {{ new Date(log.created_at).toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' }) }}</div>
+                            <div><span class="text-gray-400">{{ t('activity.when', 'الوقت') }}:</span> {{ new Date(log.created_at).toLocaleString(uiLocale(), { timeZone: appTz() }) }}</div>
                             <div v-if="log.user"><span class="text-gray-400">{{ t('auth.email', 'البريد') }}:</span> <span dir="ltr">{{ log.user.email }}</span></div>
                             <div v-if="log.ip"><span class="text-gray-400">IP:</span> <span dir="ltr">{{ log.ip }}</span></div>
                             <div><span class="text-gray-400">{{ t('activity.code', 'الرمز') }}:</span> <span dir="ltr">{{ log.action }}</span></div>

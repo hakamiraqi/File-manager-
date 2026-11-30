@@ -31,7 +31,7 @@ class ShareController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if (! $request->user()->canPerform('share')) {
-            throw new AuthorizationException('لا تملك صلاحية مشاركة الملفات.');
+            throw new AuthorizationException(__('You do not have permission to share files.'));
         }
 
         $data = $request->validate([
@@ -60,12 +60,12 @@ class ShareController extends Controller
             'allow_download' => $data['allow_download'] ?? true,
         ]);
 
-        ActivityLog::record('share.created', "أنشأ رابط مشاركة لـ \"{$shareable->name}\"", $share);
+        ActivityLog::record('share.created', __('Created a share link for ":name"', ['name' => $shareable->name]), $share);
 
         $usePretty = \App\Models\Setting::get('enable_pretty_links', false);
 
         return back()
-            ->with('success', 'تم إنشاء رابط المشاركة.')
+            ->with('success', __('Share link created.'))
             ->with('shareUrl', $usePretty
                 ? route('share.public.short', $share->short_code)
                 : route('share.public.show', $share->token))
@@ -97,7 +97,7 @@ class ShareController extends Controller
 
         $share->fill($request->only(['expires_at', 'max_downloads', 'one_time_download', 'allow_download']))->save();
 
-        return back()->with('success', 'تم تحديث إعدادات المشاركة.');
+        return back()->with('success', __('Share settings updated.'));
     }
 
     public function destroy(Request $request, Share $share): RedirectResponse
@@ -106,9 +106,9 @@ class ShareController extends Controller
 
         $share->delete();
 
-        ActivityLog::record('share.revoked', 'ألغى رابط مشاركة');
+        ActivityLog::record('share.revoked', __('Revoked the share link'));
 
-        return back()->with('success', 'تم إلغاء رابط المشاركة.');
+        return back()->with('success', __('Share link revoked.'));
     }
 
     public function sendEmail(Request $request, Share $share): RedirectResponse
@@ -132,9 +132,9 @@ class ShareController extends Controller
             $shareEmail->update(['sent_at' => now()]);
         }
 
-        ActivityLog::record('share.emailed', 'أرسل رابط مشاركة عبر البريد الإلكتروني إلى '.count($data['emails']).' مستلم');
+        ActivityLog::record('share.emailed', __('Emailed a share link to :n recipients', ['n' => count($data['emails'])]));
 
-        return back()->with('success', 'تم إرسال رابط المشاركة بالبريد الإلكتروني.');
+        return back()->with('success', __('Share link sent by email.'));
     }
 
     private function resolveShareable(Request $request, string $type, int $id): File|Folder

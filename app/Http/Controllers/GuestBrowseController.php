@@ -19,8 +19,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Unauthenticated browsing of the folders an admin has flagged "public",
  * gated by the global guest_access_enabled toggle and the guest row of the
- * role permission matrix (view/download only, mirroring VFM's
- * view_enable_guest / download_enable_guest split).
+ * role permission matrix (view/download only).
  */
 class GuestBrowseController extends Controller
 {
@@ -50,7 +49,7 @@ class GuestBrowseController extends Controller
                     'degree' => $f->degree, 'year' => $f->publication_year, 'department' => $f->department,
                 ]) : [],
             'publicFolders' => PublicSite::files() ? Folder::where('is_public', true)->whereNull('deleted_at')->orderBy('name')->limit(8)->get(['id', 'name']) : [],
-            'degreeLabels' => ThesisCatalog::DEGREE_LABELS,
+            'degreeLabels' => ThesisCatalog::degreeLabels(),
         ]);
     }
 
@@ -84,7 +83,7 @@ class GuestBrowseController extends Controller
             app(\App\Services\CaptchaValidator::class)->assertValid($request);
         }
 
-        \App\Models\ActivityLog::record('file.downloaded', "زائر غير مسجّل حمّل الملف \"{$file->name}\"", $file);
+        \App\Models\ActivityLog::record('file.downloaded', __('A visitor downloaded file ":name"', ['name' => $file->name]), $file);
 
         return response()->download($file->searchablePdf() ?? $file->disk()->path($file->path), $file->name);
     }

@@ -14,9 +14,9 @@ use Illuminate\Support\Collection;
  */
 class ThesisCatalog
 {
-    public const DEGREE_LABELS = ['diploma' => 'دبلوم عالي', 'master' => 'ماجستير', 'phd' => 'دكتوراه'];
+    public const DEGREE_LABELS = ['diploma' => 'Higher diploma', 'master' => 'Master', 'phd' => 'PhD'];
 
-    public const LANGUAGE_LABELS = ['ar' => 'العربية', 'en' => 'الإنكليزية', 'ku' => 'الكردية', 'other' => 'أخرى'];
+    public const LANGUAGE_LABELS = ['ar' => 'Arabic', 'en' => 'English', 'ku' => 'Kurdish', 'other' => 'Other'];
 
     /** Ids of the thesis folders the viewer may see (null viewer = public ones only). */
     public function visibleIds(?User $viewer): array
@@ -133,24 +133,36 @@ class ThesisCatalog
     }
 
     /** One CSV/Excel row in the repository's field order. */
-    public static function exportColumns(): array
+    public static function exportColumns(?string $locale = null): array
     {
-        return [
-            'thesis_title' => 'عنوان الرسالة',
-            'researcher_name' => 'اسم الباحث',
-            'degree' => 'الدرجة',
-            'supervisor_name' => 'المشرف',
-            'university' => 'الجامعة',
-            'college' => 'الكلية',
-            'department' => 'القسم',
-            'subject' => 'الموضوع العام',
-            'keywords' => 'الكلمات المفتاحية',
-            'publication_year' => 'سنة النشر',
-            'defense_date' => 'تاريخ المناقشة',
-            'language' => 'اللغة',
-            'pages' => 'عدد الصفحات',
-            'abstract' => 'المستخلص',
-            'iqdr_receipt' => 'رقم وصل الإيداع',
-        ];
+        return array_map(fn ($label) => __($label, [], $locale), [
+            'thesis_title' => 'Thesis title',
+            'researcher_name' => 'Researcher',
+            'degree' => 'Degree',
+            'supervisor_name' => 'Supervisor',
+            'university' => 'University',
+            'college' => 'College',
+            'department' => 'Department',
+            'subject' => 'Subject',
+            'keywords' => 'Keywords',
+            'publication_year' => 'Publication year',
+            'defense_date' => 'Defence date',
+            'language' => 'Language',
+            'pages' => 'Pages',
+            'abstract' => 'Abstract',
+            'iqdr_receipt' => 'Deposit receipt number',
+        ]);
+    }
+
+    /** @return array<string, string> degree => label in the current language */
+    public static function degreeLabels(): array
+    {
+        return array_map(fn ($l) => __($l), self::DEGREE_LABELS);
+    }
+
+    /** @return array<string, string> language code => label in the current language */
+    public static function languageLabels(): array
+    {
+        return array_map(fn ($l) => __($l), self::LANGUAGE_LABELS);
     }
 }

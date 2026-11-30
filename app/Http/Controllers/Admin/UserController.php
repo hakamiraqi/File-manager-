@@ -77,8 +77,8 @@ class UserController extends Controller
         }
         $result = $user->assignedFolders()->sync(\App\Models\Folder::whereIn('id', $folderIds)->whereNull('deleted_at')->pluck('id')->all());
         foreach (\App\Models\Folder::whereIn('id', $result['attached'] ?? [])->get() as $folder) {
-            \App\Services\Notify::to($user, 'files', 'folder_assigned', "أُضيف لك مجلد «{$folder->name}»",
-                'صار بإمكانك العمل في هذا المجلد.', route('dashboard', ['folder' => $folder->id], false));
+            \App\Services\Notify::to($user, 'files', 'folder_assigned', __('A folder was added for you: «:name»', ['name' => $folder->name]),
+                __('You can now work in this folder.'), route('dashboard', ['folder' => $folder->id], false));
         }
     }
 
@@ -113,7 +113,7 @@ class UserController extends Controller
         // "manage-users" sub-admin mint a peer admin would hand that new
         // account full cross-user file access no matter which capability
         // fields get stripped below.
-        abort_if($data['role'] === 'admin' && ! $request->user()->is_master_admin, 403, 'إنشاء حساب مشرف يتطلب صلاحية المدير الرئيسي.');
+        abort_if($data['role'] === 'admin' && ! $request->user()->is_master_admin, 403, __('Creating an admin account needs the master admin.'));
 
         if (! $request->user()->is_master_admin) {
             foreach (self::CAPABILITY_FIELDS as $field) {
@@ -135,14 +135,14 @@ class UserController extends Controller
 
         $this->syncFolders($created, $data['folder_ids'] ?? null);
 
-        ActivityLog::record('admin.user_created', "أنشأ المستخدم \"{$data['name']}\"");
+        ActivityLog::record('admin.user_created', __('Created user ":name"', ['name' => $data['name']]));
 
-        return back()->with('success', 'تم إنشاء المستخدم.');
+        return back()->with('success', __('User created.'));
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->is_master_admin && ! $request->user()->is_master_admin, 403, 'لا يمكن تعديل حساب المدير الرئيسي.');
+        abort_if($user->is_master_admin && ! $request->user()->is_master_admin, 403, __('The master admin account cannot be edited.'));
 
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
@@ -164,7 +164,7 @@ class UserController extends Controller
         // Same rule as store(): promoting anyone to "admin" bypasses every
         // per-file ownership check regardless of capability flags, so only
         // the master admin may do it.
-        abort_if(($data['role'] ?? null) === 'admin' && $user->role !== 'admin' && ! $request->user()->is_master_admin, 403, 'ترقية مستخدم إلى مشرف يتطلب صلاحية المدير الرئيسي.');
+        abort_if(($data['role'] ?? null) === 'admin' && $user->role !== 'admin' && ! $request->user()->is_master_admin, 403, __('Promoting a user to admin needs the master admin.'));
 
         if (! $request->user()->is_master_admin) {
             foreach (self::CAPABILITY_FIELDS as $field) {
@@ -190,15 +190,15 @@ class UserController extends Controller
         $user->update($data);
         $this->syncFolders($user, $folderIds);
 
-        ActivityLog::record('admin.user_updated', "حدّث بيانات المستخدم \"{$user->name}\"");
+        ActivityLog::record('admin.user_updated', __('Updated user ":name"', ['name' => $user->name]));
 
-        return back()->with('success', 'تم تحديث بيانات المستخدم.');
+        return back()->with('success', __('User updated.'));
     }
 
     /** Active / inactive switch on the users list. */
     public function status(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->is_master_admin && ! $request->user()->is_master_admin, 403, 'لا يمكن تعديل حساب المدير الرئيسي.');
+        abort_if($user->is_master_admin && ! $request->user()->is_master_admin, 403, __('The master admin account cannot be edited.'));
         $active = $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
         $this->guardDeactivation($request, $user, $active);
 
@@ -207,9 +207,9 @@ class UserController extends Controller
             // Signed-in phones lose access at once.
             $user->tokens()->delete();
         }
-        ActivityLog::record('admin.user_updated', ($active ? 'فعّل' : 'أوقف')." حساب المستخدم \"{$user->name}\"");
+        ActivityLog::record('admin.user_updated', ($active ? __('Activated the account of ":name"', ['name' => $user->name]) : __('Suspended the account of ":name"', ['name' => $user->name])));
 
-        return back()->with('success', $active ? 'تم تفعيل الحساب.' : 'تم إيقاف الحساب.');
+        return back()->with('success', $active ? __('Account activated.') : __('Account suspended.'));
     }
 
     /** Nobody switches off their own account or the master admin's. */
@@ -218,20 +218,20 @@ class UserController extends Controller
         if ($active === null || (bool) $active) {
             return;
         }
-        abort_if($user->id === $request->user()->id, 422, 'لا يمكنك إيقاف حسابك الخاص.');
-        abort_if($user->is_master_admin, 422, 'لا يمكن إيقاف حساب المدير الرئيسي.');
+        abort_if($user->id === $request->user()->id, 422, __('You cannot suspend your own account.'));
+        abort_if($user->is_master_admin, 422, __('The master admin account cannot be suspended.'));
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->id === $request->user()->id, 422, 'لا يمكنك حذف حسابك الخاص.');
-        abort_if($user->is_master_admin, 403, 'لا يمكن حذف حساب المدير الرئيسي.');
+        abort_if($user->id === $request->user()->id, 422, __('You cannot delete your own account.'));
+        abort_if($user->is_master_admin, 403, __('The master admin account cannot be deleted.'));
 
         Storage::disk(config('filenest.disk'))->deleteDirectory((string) $user->id);
         $user->delete();
 
-        ActivityLog::record('admin.user_deleted', "حذف المستخدم \"{$user->name}\"");
+        ActivityLog::record('admin.user_deleted', __('Deleted user ":name"', ['name' => $user->name]));
 
-        return back()->with('success', 'تم حذف المستخدم وجميع ملفاته.');
+        return back()->with('success', __('User and all their files deleted.'));
     }
 }

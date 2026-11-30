@@ -34,7 +34,7 @@ class CoversRun extends Command
             return self::SUCCESS;
         }
         if (! CoverSettings::on('covers_openlibrary') && ! (CoverSettings::on('covers_google') && CoverSettings::googleKey())) {
-            $this->record(0, 0, 'لا توجد خدمة مفعّلة.');
+            $this->record(0, 0, __('No service is enabled.'));
 
             return self::SUCCESS;
         }
@@ -71,7 +71,7 @@ class CoversRun extends Command
                 $done++;
             } catch (Throwable $e) {
                 if (CoverFinder::offline($e)) {
-                    $error = 'لا يوجد اتصال بالإنترنت.';
+                    $error = __('No internet connection.');
                     break;
                 }
                 $file->forceFill(['cover_status' => 'error', 'cover_checked_at' => now()])->save();

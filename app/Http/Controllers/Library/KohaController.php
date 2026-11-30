@@ -49,8 +49,8 @@ class KohaController extends Controller
             : blank($data['koha_client_id']) || (blank($data['koha_client_secret'] ?? null) && ! KohaSettings::secret());
         if ($data['koha_enabled'] && (blank($data['koha_url']) || $missing)) {
             return back()->withErrors(['koha_url' => $basic
-                ? 'لتشغيل الربط أدخل عنوان Koha واسم المستخدم وكلمة المرور.'
-                : 'لتشغيل الربط أدخل عنوان Koha ومفتاح الربط (Client ID و Secret).']);
+                ? __('To turn on the link, enter the Koha address, username and password.')
+                : __('To turn on the link, enter the Koha address and API key (Client ID and Secret).')]);
         }
 
         foreach (['koha_enabled', 'koha_create_patrons', 'koha_push'] as $k) {
@@ -67,7 +67,7 @@ class KohaController extends Controller
         unset($data['koha_client_secret'], $data['koha_password']);
         Setting::setMany(array_map(fn ($v) => (string) $v, $data));
 
-        return back()->with('success', $data['koha_enabled'] === '1' ? 'تم حفظ الربط مع Koha وتشغيله.' : 'تم حفظ إعدادات Koha (الربط متوقف).');
+        return back()->with('success', $data['koha_enabled'] === '1' ? __('Koha link saved and turned on.') : __('Koha settings saved (link off).'));
     }
 
     /** Signs in with the key, lists Koha's libraries and reads which API routes this Koha has. */
@@ -75,7 +75,7 @@ class KohaController extends Controller
     {
         abort_unless($request->user()->isAdmin(), 403);
         if (KohaSettings::url() === '' || ! KohaSettings::hasCredentials()) {
-            return response()->json(['ok' => false, 'message' => 'احفظ عنوان Koha وبيانات الدخول أولاً.'], 422);
+            return response()->json(['ok' => false, 'message' => __('Save the Koha address and sign-in details first.')], 422);
         }
         try {
             if (! KohaSettings::basic()) {
@@ -99,7 +99,7 @@ class KohaController extends Controller
 
         return response()->json([
             'ok' => true,
-            'message' => 'الاتصال بـ Koha يعمل.'.($libraries->isNotEmpty() ? ' عدد المكتبات (الفروع): '.$libraries->count().'.' : ''),
+            'message' => __('The connection to Koha works.').($libraries->isNotEmpty() ? ' '.__('Libraries (branches): :n.', ['n' => $libraries->count()]) : ''),
             'libraries' => $libraries,
             'missing' => $missing,
             'caps' => $caps,
@@ -110,22 +110,22 @@ class KohaController extends Controller
     public function sync(Request $request): JsonResponse
     {
         abort_unless($request->user()->canManageLibrary(), 403);
-        abort_unless(KohaSettings::enabled(), 422, 'الربط مع Koha متوقف.');
+        abort_unless(KohaSettings::enabled(), 422, __('The Koha link is off.'));
         KohaSyncNow::dispatch($request->boolean('full'));
 
-        return response()->json(['message' => 'بدأت المزامنة مع Koha. تظهر النتيجة هنا خلال دقائق.']);
+        return response()->json(['message' => __('Sync with Koha started. The result appears here within minutes.')]);
     }
 
     /** «إرسال الكتب غير المرسلة»: books catalogued here before Koha accepted them, sent now. */
     public function push(Request $request): JsonResponse
     {
         abort_unless($request->user()->canManageLibrary(), 403);
-        abort_unless(KohaSettings::enabled(), 422, 'الربط مع Koha متوقف.');
-        abort_unless(KohaSettings::push(), 422, 'شغّل خيار «الكتب المفهرسة في مسماري تُرسل إلى Koha» واحفظ أولاً.');
+        abort_unless(KohaSettings::enabled(), 422, __('The Koha link is off.'));
+        abort_unless(KohaSettings::push(), 422, __('Turn on «Books catalogued in Masmari are sent to Koha» and save first.'));
         $n = KohaPushBook::sendPending();
 
         return response()->json([
-            'message' => $n ? "بدأ إرسال {$n} كتاب إلى Koha في الخلفية." : 'كل الكتب موجودة في Koha.',
+            'message' => $n ? __('Sending :n books to Koha in the background.', ['n' => $n]) : __('All books are already in Koha.'),
             'queued' => $n,
         ]);
     }

@@ -45,7 +45,7 @@ class CounterController extends Controller
 
         $copy = BookCopy::findByCode($code);
         if (! $copy) {
-            return response()->json(['message' => "الرمز \"{$code}\" غير معروف (لا نسخة ولا بطاقة قارئ)."], 422);
+            return response()->json(['message' => __('The code ":code" is unknown (neither a copy nor a reader card).', ['code' => $code])], 422);
         }
         // Lent or returned in Koha's own pages since the last sync? Ask before deciding.
         KohaSync::quietly(function (KohaSync $sync) use ($copy) {
@@ -65,11 +65,11 @@ class CounterController extends Controller
         }
 
         if (($data['mode'] ?? 'auto') === 'return') {
-            return response()->json(['message' => 'هذه النسخة ليست مُعارة.'], 422);
+            return response()->json(['message' => __('This copy is not on loan.')], 422);
         }
 
         if (empty($data['member_id'])) {
-            return response()->json(['message' => 'امسح بطاقة القارئ أو اختره أولاً، ثم امسح الكتاب.'], 422);
+            return response()->json(['message' => __('Scan the reader card or pick the reader first, then scan the book.')], 422);
         }
 
         $member = LibraryMember::findOrFail($data['member_id']);

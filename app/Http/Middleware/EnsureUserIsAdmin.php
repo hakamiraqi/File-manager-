@@ -11,7 +11,7 @@ class EnsureUserIsAdmin
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user() || ! $request->user()->isAdmin()) {
-            abort(403, 'هذه الصفحة مخصّصة للمشرفين فقط.');
+            abort(403, __('This page is for admins only.'));
         }
 
         return $next($request);

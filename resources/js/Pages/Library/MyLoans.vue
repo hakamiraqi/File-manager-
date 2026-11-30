@@ -5,13 +5,14 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import LibraryTabs from '@/Components/Library/LibraryTabs.vue';
 import BookCover from '@/Components/Library/BookCover.vue';
 import { useTrans } from '@/Composables/useTrans';
+import { useMoney } from '@/Composables/useMoney';
 
 const { t } = useTrans();
 const props = defineProps({ member: Object, active: Array, history: Array, finesDue: Number, holds: Array, notices: Array });
 const cancelHold = (h) => router.delete(route('library.holds.destroy', h.id), { preserveScroll: true });
 onMounted(() => { if (props.notices?.some((n) => !n.read_at)) router.post(route('library.notices.read'), {}, { preserveScroll: true, preserveState: true }); });
 const errors = computed(() => usePage().props.errors);
-const money = (n) => `${Number(n || 0).toLocaleString('en-US')} ${t('library.currency', 'د.ع')}`;
+const { money } = useMoney();
 const renew = (l) => router.post(route('library.loans.renew', l.id), {}, { preserveScroll: true });
 const daysLeft = (l) => Math.ceil((new Date(l.due_at) - new Date()) / 86400000);
 </script>

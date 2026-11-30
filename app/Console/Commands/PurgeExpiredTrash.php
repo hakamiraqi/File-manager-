@@ -12,7 +12,7 @@ class PurgeExpiredTrash extends Command
 {
     protected $signature = 'filenest:purge-trash';
 
-    protected $description = 'حذف نهائي للملفات والمجلدات الموجودة في سلة المحذوفات منذ أكثر من المدة المسموح بها';
+    protected $description = 'Permanently delete files and folders that stayed in the trash longer than allowed';
 
     public function handle(StorageQuotaService $quota): int
     {
@@ -34,7 +34,7 @@ class PurgeExpiredTrash extends Command
             $folder->forceDelete();
         }
 
-        $this->info("تم حذف {$files->count()} ملف و{$folders->count()} مجلد نهائياً.");
+        $this->info("Permanently deleted {$files->count()} files and {$folders->count()} folders.");
 
         return self::SUCCESS;
     }

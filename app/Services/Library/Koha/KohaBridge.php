@@ -20,42 +20,42 @@ class KohaBridge
 {
     /** What Koha's circulation checks mean, for the desk. */
     private const REASONS = [
-        'DEBT' => 'على القارئ ديون في Koha',
-        'DEBT_GUARANTEE' => 'على كفيل القارئ ديون في Koha',
-        'GNA' => 'عنوان القارئ غير صحيح في Koha',
-        'CARD_LOST' => 'بطاقة القارئ مسجلة مفقودة',
-        'EXPIRED' => 'انتهت صلاحية اشتراك القارئ',
-        'DEBARRED' => 'القارئ موقوف عن الإعارة',
-        'USERBLOCKEDOVERDUE' => 'القارئ موقوف بسبب كتب متأخرة',
-        'USERBLOCKEDNOENDDATE' => 'القارئ موقوف',
-        'TOO_MANY' => 'وصل القارئ للحد الأقصى من الإعارات',
-        'PATRON_CANT' => 'فئة القارئ لا يُسمح لها بإعارة هذا النوع',
-        'NOT_FOR_LOAN' => 'هذه النسخة غير مخصصة للإعارة',
-        'NOT_FOR_LOAN_FORCING' => 'هذه النسخة غير مخصصة للإعارة',
-        'WTHDRAWN' => 'هذه النسخة مسحوبة من المجموعة',
-        'ITEM_LOST' => 'هذه النسخة مسجلة مفقودة',
-        'RESTRICTED' => 'هذه النسخة مقيدة',
-        'AGE_RESTRICTION' => 'هذه النسخة مقيدة بعمر القارئ',
-        'RESERVED' => 'هذا الكتاب محجوز لقارئ آخر',
-        'RESERVE_WAITING' => 'هذه النسخة جاهزة لقارئ آخر حجزها',
-        'TRANSFERRED' => 'هذه النسخة في طريقها لفرع آخر',
-        'ISSUED_TO_ANOTHER' => 'هذه النسخة مُعارة لقارئ آخر',
-        'BIBLIO_ALREADY_ISSUED' => 'لدى القارئ نسخة من هذا الكتاب',
-        'RENEW_ISSUE' => 'هذه النسخة مُعارة لهذا القارئ أصلاً',
-        'UNKNOWN_BARCODE' => 'الباركود غير معروف في Koha',
-        'ADDITIONAL_MATERIALS' => 'للنسخة ملحقات يجب التأكد منها',
-        'NO_MORE_RENEWALS' => 'وصلت للحد الأقصى لمرات التجديد',
-        'too_many' => 'وصلت للحد الأقصى لمرات التجديد',
-        'on_reserve' => 'هذا الكتاب محجوز لقارئ آخر، لا يمكن تجديده',
-        'too_soon' => 'لم يحن موعد التجديد بعد',
-        'overdue' => 'لا يمكن تجديد كتاب متأخر',
-        'restriction' => 'القارئ موقوف',
-        'debt_limit' => 'تجاوز القارئ حد الديون',
-        'hold_limit' => 'وصل القارئ للحد الأقصى من الحجوزات',
-        'expired' => 'انتهت صلاحية اشتراك القارئ',
-        'card_lost' => 'بطاقة القارئ مسجلة مفقودة',
-        'restricted' => 'القارئ موقوف',
-        'bad_address' => 'عنوان القارئ غير صحيح في Koha',
+        'DEBT' => 'The reader has debts in Koha',
+        'DEBT_GUARANTEE' => 'The reader guarantor has debts in Koha',
+        'GNA' => 'The reader address is wrong in Koha',
+        'CARD_LOST' => 'The reader card is recorded as lost',
+        'EXPIRED' => 'The reader membership has expired',
+        'DEBARRED' => 'The reader is barred from borrowing',
+        'USERBLOCKEDOVERDUE' => 'The reader is blocked for overdue books',
+        'USERBLOCKEDNOENDDATE' => 'The reader is blocked',
+        'TOO_MANY' => 'The reader reached the loan limit',
+        'PATRON_CANT' => 'The reader category cannot borrow this item type',
+        'NOT_FOR_LOAN' => 'This copy is not for loan',
+        'NOT_FOR_LOAN_FORCING' => 'This copy is not for loan',
+        'WTHDRAWN' => 'This copy is withdrawn',
+        'ITEM_LOST' => 'This copy is recorded as lost',
+        'RESTRICTED' => 'This copy is restricted',
+        'AGE_RESTRICTION' => 'This copy has an age restriction',
+        'RESERVED' => 'This book is on hold for another reader',
+        'RESERVE_WAITING' => 'This copy is waiting for another reader who held it',
+        'TRANSFERRED' => 'This copy is in transit to another branch',
+        'ISSUED_TO_ANOTHER' => 'This copy is on loan to another reader',
+        'BIBLIO_ALREADY_ISSUED' => 'The reader already has a copy of this book',
+        'RENEW_ISSUE' => 'This copy is already on loan to this reader',
+        'UNKNOWN_BARCODE' => 'The barcode is unknown in Koha',
+        'ADDITIONAL_MATERIALS' => 'The copy has accompanying materials to check',
+        'NO_MORE_RENEWALS' => 'The renewal limit is reached',
+        'too_many' => 'The renewal limit is reached',
+        'on_reserve' => 'This book is on hold for another reader and cannot be renewed',
+        'too_soon' => 'It is too soon to renew',
+        'overdue' => 'An overdue book cannot be renewed',
+        'restriction' => 'The reader is blocked',
+        'debt_limit' => 'The reader is over the debt limit',
+        'hold_limit' => 'The reader reached the hold limit',
+        'expired' => 'The reader membership has expired',
+        'card_lost' => 'The reader card is recorded as lost',
+        'restricted' => 'The reader is blocked',
+        'bad_address' => 'The reader address is wrong in Koha',
     ];
 
     public function __construct(private KohaClient $koha) {}
@@ -67,10 +67,10 @@ class KohaBridge
 
         $check = $this->call(fn () => $this->koha->get('/checkouts/availability', ['patron_id' => $patron, 'item_id' => $item]));
         if ($reasons = array_keys(array_filter((array) ($check['blockers'] ?? [])))) {
-            $this->fail('رفض Koha الإعارة: '.$this->explain($reasons));
+            $this->fail(__('Koha refused the loan: :why', ['why' => $this->explain($reasons)]));
         }
         if ($reasons = array_keys(array_filter((array) ($check['confirms'] ?? [])))) {
-            $this->fail('Koha يطلب تأكيداً قبل الإعارة ('.$this->explain($reasons).'). أكمل هذه الإعارة من واجهة Koha.');
+            $this->fail(__('Koha asks for confirmation before the loan (:why). Finish this loan in Koha.', ['why' => $this->explain($reasons)]));
         }
 
         $body = ['patron_id' => $patron, 'item_id' => $item];
@@ -85,7 +85,7 @@ class KohaBridge
     public function checkin(BookCopy $copy): array
     {
         if (! KohaSettings::can('/checkins')) {
-            $this->fail('إصدار Koha لديكم لا يسمح بالإرجاع عبر الواجهة البرمجية. أرجِع الكتاب من واجهة Koha، وسيظهر هنا خلال دقائق.');
+            $this->fail(__('Your Koha version does not allow returns through the API. Return the book in Koha; it shows here within minutes.'));
         }
         $body = ['external_id' => $copy->barcode];
         if (KohaSettings::library() !== '') {
@@ -100,7 +100,7 @@ class KohaBridge
             }
             if ($e->status === 403) {
                 $why = $this->explain(array_keys(array_filter((array) ($e->data['blockers'] ?? []))));
-                $this->fail('رفض Koha الإرجاع: '.($why ?: $e->getMessage()));
+                $this->fail(__('Koha refused the return: :why', ['why' => $why ?: $e->getMessage()]));
             }
             $this->fail('Koha: '.$e->getMessage());
         }
@@ -108,10 +108,10 @@ class KohaBridge
 
     public function renew(Loan $loan): array
     {
-        $id = $loan->koha_checkout_id ?: $this->fail('هذه الإعارة غير مسجلة في Koha.');
+        $id = $loan->koha_checkout_id ?: $this->fail(__('This loan is not recorded in Koha.'));
         $check = $this->call(fn () => $this->koha->get("/checkouts/{$id}/allows_renewal"));
         if (isset($check['allows_renewal']) && ! $check['allows_renewal']) {
-            $this->fail('رفض Koha التجديد: '.$this->explain([(string) ($check['error'] ?? '')]));
+            $this->fail(__('Koha refused the renewal: :why', ['why' => $this->explain([(string) ($check['error'] ?? '')])]));
         }
         $this->call(fn () => $this->koha->post("/checkouts/{$id}/renewal"));
 
@@ -123,7 +123,7 @@ class KohaBridge
         $body = [
             'patron_id' => $this->patronId($member),
             'biblio_id' => $this->biblioId($book),
-            'pickup_library_id' => KohaSettings::library() ?: $this->fail('حدد رمز المكتبة (الفرع) في إعدادات الربط مع Koha.'),
+            'pickup_library_id' => KohaSettings::library() ?: $this->fail(__('Set the library (branch) code in the Koha settings.')),
         ];
 
         return $this->call(fn () => $this->koha->post('/holds', $body));
@@ -151,14 +151,16 @@ class KohaBridge
         $byEmail = KohaSettings::get('koha_match') === 'email';
         $value = $byEmail ? ($member->email ?: $member->user?->email) : $member->card_number;
         if (KohaSettings::get('koha_create_patrons') !== '1') {
-            $this->fail("القارئ «{$member->name}» غير مسجل في Koha (".($byEmail ? 'البريد' : 'رقم البطاقة')." {$value}). سجّله في Koha أولاً.");
+            $this->fail($byEmail
+                ? __('The reader «:name» is not registered in Koha (email :value). Register them in Koha first.', ['name' => $member->name, 'value' => $value])
+                : __('The reader «:name» is not registered in Koha (card number :value). Register them in Koha first.', ['name' => $member->name, 'value' => $value]));
         }
         $patron = $this->call(fn () => $this->koha->post('/patrons', array_filter([
             'surname' => $member->name,
             'cardnumber' => $member->card_number,
             'email' => $member->email ?: $member->user?->email,
             'phone' => $member->phone,
-            'library_id' => KohaSettings::library() ?: $this->fail('حدد رمز المكتبة (الفرع) في إعدادات الربط مع Koha.'),
+            'library_id' => KohaSettings::library() ?: $this->fail(__('Set the library (branch) code in the Koha settings.')),
             'category_id' => KohaSettings::categories()[$member->type] ?? 'ST',
         ])));
         $member->forceFill(['koha_patron_id' => $patron['patron_id']])->saveQuietly();
@@ -202,11 +204,11 @@ class KohaBridge
             return (int) $found[0]['item_id'];
         }
         if (! KohaSettings::push()) {
-            $this->fail("النسخة {$copy->barcode} غير موجودة في Koha.");
+            $this->fail(__('Copy :barcode is not in Koha.', ['barcode' => $copy->barcode]));
         }
         $this->pushBook($copy->book);
 
-        return (int) ($copy->fresh()->koha_item_id ?: $this->fail("تعذّر إضافة النسخة {$copy->barcode} إلى Koha."));
+        return (int) ($copy->fresh()->koha_item_id ?: $this->fail(__('Could not add copy :barcode to Koha.', ['barcode' => $copy->barcode])));
     }
 
     public function biblioId(Book $book): int
@@ -215,7 +217,7 @@ class KohaBridge
             return $book->koha_biblio_id;
         }
         if (! KohaSettings::push()) {
-            $this->fail("الكتاب «{$book->title}» غير موجود في Koha.");
+            $this->fail(__('The book «:title» is not in Koha.', ['title' => $book->title]));
         }
         $this->pushBook($book);
 
@@ -238,7 +240,7 @@ class KohaBridge
             $xml = MarcWriter::xml($record, true);
             if (! $book->koha_biblio_id) {
                 $res = $this->call(fn () => $this->koha->sendMarc('POST', '/biblios', $xml));
-                $id = $res['id'] ?? $res['biblio_id'] ?? $this->fail('لم يُرجع Koha رقم السجل الجديد.');
+                $id = $res['id'] ?? $res['biblio_id'] ?? $this->fail(__('Koha did not return the new record number.'));
                 $book->forceFill(['koha_biblio_id' => $id])->saveQuietly();
             } else {
                 $this->call(fn () => $this->koha->sendMarc('PUT', "/biblios/{$book->koha_biblio_id}", $xml));
@@ -265,13 +267,13 @@ class KohaBridge
             return (array) $fn();
         } catch (KohaError $e) {
             $code = $e->errorCode();
-            $this->fail('Koha: '.($code && isset(self::REASONS[$code]) ? self::REASONS[$code] : $e->getMessage()));
+            $this->fail('Koha: '.($code && isset(self::REASONS[$code]) ? __(self::REASONS[$code]) : $e->getMessage()));
         }
     }
 
     private function explain(array $codes): string
     {
-        return implode('، ', array_map(fn ($c) => self::REASONS[$c] ?? $c, array_filter($codes)));
+        return implode(', ', array_map(fn ($c) => isset(self::REASONS[$c]) ? __(self::REASONS[$c]) : $c, array_filter($codes)));
     }
 
     private function fail(string $message): never

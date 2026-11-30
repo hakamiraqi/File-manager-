@@ -190,7 +190,7 @@ Route::get('/brand.json', function () {
     $logo = \App\Models\Setting::get('logo_path');
 
     return response()->json([
-        'name' => \App\Models\Setting::get('site_name', config('app.name', 'مسماري')),
+        'name' => \App\Models\Setting::get('site_name', config('app.name', 'Masmari')),
         'logo' => $logo ? asset('storage/'.$logo) : null,
     ]);
 });

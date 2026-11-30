@@ -18,7 +18,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Library numbers for a period: activity by month, most borrowed, readers, sections, fines, losses. */
 class ReportController extends Controller
 {
-    private const TZ = 'Asia/Baghdad';
 
     public function index(Request $request): Response
     {
@@ -64,18 +63,18 @@ class ReportController extends Controller
         [$from, $to] = $this->period($request);
         $loans = $this->loansIn($from, $to)->with(['copy.book:id,title,authors,section_id', 'member:id,name,type,card_number'])->orderBy('issued_at')->get();
         $paths = collect(LibrarySection::options())->pluck('path', 'id');
-        $date = fn ($d) => $d ? $d->copy()->timezone(self::TZ)->format('Y-m-d H:i') : '';
+        $date = fn ($d) => $d ? $d->copy()->timezone(\App\Support\LocalTime::zone())->format('Y-m-d H:i') : '';
 
         return response()->streamDownload(function () use ($loans, $paths, $date) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['الكتاب', 'المؤلف', 'القسم', 'الباركود', 'القارئ', 'رقم البطاقة', 'تاريخ الإعارة', 'موعد الإرجاع', 'تاريخ الإرجاع', 'التجديدات', 'الغرامة', 'حالة الغرامة']);
+            fputcsv($out, array_map(fn ($h) => __($h), ['Book', 'Author', 'Section', 'Barcode', 'Reader', 'Card number', 'Loan date', 'Due date', 'Return date', 'Renewals', 'Fine', 'Fine status']));
             foreach ($loans as $l) {
                 fputcsv($out, [
                     $l->copy?->book?->title, $l->copy?->book?->authors, $paths[$l->copy?->book?->section_id] ?? '',
                     $l->copy?->barcode, $l->member?->name, $l->member?->card_number,
                     $date($l->issued_at), $date($l->due_at), $date($l->returned_at), $l->renewals, $l->fine_amount,
-                    $l->fine_amount ? ($l->fine_waived ? 'معفاة' : ($l->fine_paid_at ? 'مدفوعة' : 'غير مدفوعة')) : '',
+                    $l->fine_amount ? ($l->fine_waived ? __('Waived') : ($l->fine_paid_at ? __('Paid') : __('Unpaid'))) : '',
                 ]);
             }
             fclose($out);
@@ -86,8 +85,8 @@ class ReportController extends Controller
     private function period(Request $request): array
     {
         $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
-        $to = $request->filled('to') ? CarbonImmutable::parse($request->input('to'), self::TZ) : CarbonImmutable::now(self::TZ);
-        $from = $request->filled('from') ? CarbonImmutable::parse($request->input('from'), self::TZ) : $to->subMonths(11)->startOfMonth();
+        $to = $request->filled('to') ? CarbonImmutable::parse($request->input('to'), \App\Support\LocalTime::zone()) : CarbonImmutable::now(\App\Support\LocalTime::zone());
+        $from = $request->filled('from') ? CarbonImmutable::parse($request->input('from'), \App\Support\LocalTime::zone()) : $to->subMonths(11)->startOfMonth();
         if ($from->gt($to)) {
             [$from, $to] = [$to, $from];
         }
@@ -107,7 +106,7 @@ class ReportController extends Controller
         for ($m = $from->startOfMonth(); $m->lte($to) && count($months) < 36; $m = $m->addMonth()) {
             $months[$m->format('Y-m')] = ['month' => $m->format('Y-m'), 'loans' => 0, 'returns' => 0];
         }
-        $bucket = fn ($d) => \Illuminate\Support\Carbon::parse($d)->timezone(self::TZ)->format('Y-m');
+        $bucket = fn ($d) => \Illuminate\Support\Carbon::parse($d)->timezone(\App\Support\LocalTime::zone())->format('Y-m');
 
         foreach ($this->loansIn($from, $to)->pluck('issued_at') as $d) {
             isset($months[$bucket($d)]) && $months[$bucket($d)]['loans']++;
@@ -133,7 +132,7 @@ class ReportController extends Controller
         };
 
         return $loans->groupBy(fn ($l) => $root($l->copy?->book?->section_id) ?: 0)
-            ->map(fn ($g, $id) => ['name' => $id ? $names[$id] : 'بدون قسم', 'count' => $g->count()])
+            ->map(fn ($g, $id) => ['name' => $id ? $names[$id] : __('No section'), 'count' => $g->count()])
             ->sortByDesc('count')->values()->all();
     }
 }

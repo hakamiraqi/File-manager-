@@ -67,7 +67,7 @@ class ProfileController extends Controller
 
         event(new PasswordResetEvent($user));
 
-        return response()->json(['message' => 'تم تحديث كلمة المرور.']);
+        return response()->json(['message' => __('Password updated.')]);
     }
 
     public function destroy(Request $request): JsonResponse
@@ -84,6 +84,6 @@ class ProfileController extends Controller
         Storage::disk(config('filenest.disk'))->deleteDirectory((string) $user->id);
         $user->delete();
 
-        return response()->json(['message' => 'تم حذف الحساب.']);
+        return response()->json(['message' => __('Account deleted.')]);
     }
 }

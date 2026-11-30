@@ -1,4 +1,5 @@
 <script setup>
+import { uiLocale } from '@/lib/locale';
 import { ref, reactive } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -68,7 +69,7 @@ function remove(m) {
     if (!confirm(t('contact.delete_confirm', 'حذف هذه الرسالة نهائياً؟'))) return;
     router.delete(route('contact.destroy', m.id), { preserveScroll: true });
 }
-const fmt = (iso) => (iso ? new Date(iso).toLocaleString('ar-IQ', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+const fmt = (iso) => (iso ? new Date(iso).toLocaleString(uiLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const aboutHref = (m) => (m.about_type === 'book' ? route('library.books.show', m.about_id) : route('dashboard', { folder: m.about_id }));
 </script>
 

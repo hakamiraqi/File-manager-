@@ -10,7 +10,7 @@ const { t } = useTrans();
 
 const o = reactive({
     kind: 'text',
-    text: 'سري',
+    text: t('pdf.stamp.confidential', 'CONFIDENTIAL'),
     size: 11, // % of the page width per character height
     color: '#dc2626',
     opacity: 25,

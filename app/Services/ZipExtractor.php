@@ -61,7 +61,7 @@ class ZipExtractor
 
         $zip = new ZipArchive;
         if ($zip->open($zipPath, ZipArchive::RDONLY) !== true) {
-            throw ValidationException::withMessages(['file' => 'تعذّر فتح الملف المضغوط، قد يكون تالفاً أو ليس بصيغة zip.']);
+            throw ValidationException::withMessages(['file' => __('The zip file could not be opened; it may be damaged or not a zip.')]);
         }
 
         try {
@@ -88,10 +88,10 @@ class ZipExtractor
         $maxRatio = (int) config('filenest.zip_max_ratio', 200);
 
         if ($zip->numFiles === 0) {
-            throw ValidationException::withMessages(['file' => 'الملف المضغوط فارغ.']);
+            throw ValidationException::withMessages(['file' => __('The zip file is empty.')]);
         }
         if ($zip->numFiles > $maxEntries) {
-            throw ValidationException::withMessages(['file' => "الملف المضغوط يحتوي على أكثر من {$maxEntries} عنصر."]);
+            throw ValidationException::withMessages(['file' => __('The zip file has more than :maxEntries items.', ['maxEntries' => $maxEntries])]);
         }
 
         $entries = [];
@@ -101,7 +101,7 @@ class ZipExtractor
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $stat = $zip->statIndex($i, ZipArchive::FL_ENC_RAW);
             if ($stat === false) {
-                throw ValidationException::withMessages(['file' => 'الملف المضغوط تالف.']);
+                throw ValidationException::withMessages(['file' => __('The zip file is damaged.')]);
             }
 
             $path = $this->decodeName((string) $stat['name']);
@@ -112,7 +112,7 @@ class ZipExtractor
                 continue;
             }
             if (count($parts) > $maxDepth) {
-                throw ValidationException::withMessages(['file' => 'الملف المضغوط يحتوي على مجلدات متداخلة بعمق غير طبيعي.']);
+                throw ValidationException::withMessages(['file' => __('The zip file has abnormally deep nested folders.')]);
             }
 
             if ($isDir) {
@@ -145,19 +145,19 @@ class ZipExtractor
 
             // One entry that inflates absurdly (the classic 42.zip trick).
             if ($size > 10 * 1024 * 1024 && intdiv($size, $compressed) > $maxRatio) {
-                throw ValidationException::withMessages(['file' => 'رُفض الملف المضغوط: نسبة الضغط غير طبيعية (zip bomb).']);
+                throw ValidationException::withMessages(['file' => __('Zip rejected: abnormal compression ratio (zip bomb).')]);
             }
 
             $total += $size;
             if ($total > $maxTotal) {
-                throw ValidationException::withMessages(['file' => 'حجم محتويات الملف المضغوط بعد الاستخراج يتجاوز الحد المسموح ('.intdiv($maxTotal, 1024 * 1024).' ميغابايت).']);
+                throw ValidationException::withMessages(['file' => __('The extracted content of the zip is larger than allowed (:mb MB).', ['mb' => intdiv($maxTotal, 1024 * 1024)])]);
             }
 
             $entries[] = ['index' => $i, 'dirs' => $parts, 'name' => $name, 'size' => $size];
         }
 
         if ($total > 100 * 1024 * 1024 && intdiv($total, max(1, $archiveBytes)) > $maxRatio) {
-            throw ValidationException::withMessages(['file' => 'رُفض الملف المضغوط: نسبة الضغط غير طبيعية (zip bomb).']);
+            throw ValidationException::withMessages(['file' => __('Zip rejected: abnormal compression ratio (zip bomb).')]);
         }
 
         return [$entries, $skipped, $total];
@@ -277,7 +277,7 @@ class ZipExtractor
     {
         $in = $zip->getStreamIndex($index);
         if ($in === false) {
-            throw ValidationException::withMessages(['file' => 'تعذّر قراءة أحد الملفات داخل الملف المضغوط.']);
+            throw ValidationException::withMessages(['file' => __('One of the files inside the zip could not be read.')]);
         }
 
         $out = fopen($destination, 'wb');
@@ -287,11 +287,11 @@ class ZipExtractor
             while (! feof($in)) {
                 $chunk = fread($in, 1024 * 1024);
                 if ($chunk === false) {
-                    throw ValidationException::withMessages(['file' => 'الملف المضغوط تالف.']);
+                    throw ValidationException::withMessages(['file' => __('The zip file is damaged.')]);
                 }
                 $written += strlen($chunk);
                 if ($written > $declared || $written > $allowance) {
-                    throw ValidationException::withMessages(['file' => 'رُفض الملف المضغوط: محتواه أكبر مما يعلنه (zip bomb).']);
+                    throw ValidationException::withMessages(['file' => __('Zip rejected: its content is larger than it declares (zip bomb).')]);
                 }
                 fwrite($out, $chunk);
             }

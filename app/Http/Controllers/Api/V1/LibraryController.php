@@ -79,7 +79,7 @@ class LibraryController extends Controller
         $this->allowGuest($request);
         $js = public_path('build/offline-map/map.js');
         $css = public_path('build/offline-map/map.css');
-        abort_unless(is_file($js) && is_file($css), 404, 'الخريطة غير متاحة للتنزيل بعد.');
+        abort_unless(is_file($js) && is_file($css), 404, __('The map is not available for download yet.'));
 
         return response()->json([
             'version' => substr(md5(md5_file($js).md5_file($css)), 0, 16),
@@ -146,7 +146,7 @@ class LibraryController extends Controller
         $hold = $this->holds->place(LibraryMember::forUser($request->user()), $book);
 
         return response()->json([
-            'message' => $hold->status === Hold::READY ? 'تم الحجز. الكتاب جاهز للاستلام من المكتبة.' : 'تم الحجز. سنبلغك عند توفر نسخة.',
+            'message' => $hold->status === Hold::READY ? __('Hold placed. The book is ready to collect at the library.') : __('Hold placed. We will tell you when a copy is available.'),
             'hold' => ['id' => $hold->id, 'status' => $hold->status, 'expires_at' => $hold->expires_at?->toIso8601String()],
         ]);
     }
@@ -158,7 +158,7 @@ class LibraryController extends Controller
         abort_unless(in_array($hold->status, [Hold::WAITING, Hold::READY], true), 422);
         $this->holds->cancel($hold);
 
-        return response()->json(['message' => 'تم إلغاء الحجز.']);
+        return response()->json(['message' => __('Hold cancelled.')]);
     }
 
     /** «استعاراتي»: opening it marks the library notices read. */
@@ -199,7 +199,7 @@ class LibraryController extends Controller
         abort_unless($user->canManageLibrary() || $loan->member?->user_id === $user->id, 403);
         $this->loans->renew($loan);
 
-        return response()->json(['message' => 'تم التجديد حتى '.$loan->fresh()->due_at->format('Y-m-d').'.', 'loan' => $this->loanRow($loan->fresh('copy.book'))]);
+        return response()->json(['message' => __('Renewed until :date.', ['date' => $loan->fresh()->due_at->format('Y-m-d')]), 'loan' => $this->loanRow($loan->fresh('copy.book'))]);
     }
 
     // ---- Staff ----
@@ -246,19 +246,19 @@ class LibraryController extends Controller
 
     public function payFine(Loan $loan): JsonResponse
     {
-        abort_if($loan->returned_at === null, 422, 'تُستوفى الغرامة بعد إرجاع الكتاب.');
+        abort_if($loan->returned_at === null, 422, __('The fine is collected after the book is returned.'));
         $loan->update(['fine_paid_at' => now()]);
-        ActivityLog::record('library.fine_paid', "استوفى غرامة {$loan->fine_amount} د.ع من {$loan->member?->name}");
+        ActivityLog::record('library.fine_paid', __('Collected a fine of :fine_amount from :name', ['fine_amount' => \App\Support\Money::format($loan->fine_amount), 'name' => $loan->member?->name]));
 
-        return response()->json(['message' => 'تم تسجيل دفع الغرامة.']);
+        return response()->json(['message' => __('Fine payment recorded.')]);
     }
 
     public function waiveFine(Loan $loan): JsonResponse
     {
         $loan->update(['fine_waived' => true]);
-        ActivityLog::record('library.fine_waived', "أعفى {$loan->member?->name} من غرامة {$loan->fine_amount} د.ع");
+        ActivityLog::record('library.fine_waived', __('Waived a fine of :fine_amount for :name', ['name' => $loan->member?->name, 'fine_amount' => \App\Support\Money::format($loan->fine_amount)]));
 
-        return response()->json(['message' => 'تم الإعفاء من الغرامة.']);
+        return response()->json(['message' => __('Fine waived.')]);
     }
 
     public function stats(): JsonResponse
@@ -278,7 +278,7 @@ class LibraryController extends Controller
 
     private function allowGuest(Request $request): void
     {
-        abort_unless($request->user('sanctum') || PublicSite::library(), 401, 'سجّل الدخول لتصفح المكتبة.');
+        abort_unless($request->user('sanctum') || PublicSite::library(), 401, __('Sign in to browse the library.'));
     }
 
     private function card(Book $b): array

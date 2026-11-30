@@ -43,9 +43,9 @@ class TrashController extends Controller
 
         $model->restore();
 
-        ActivityLog::record("{$data['type']}.restored", "استعاد \"{$model->name}\" من سلة المحذوفات", $model);
+        ActivityLog::record("{$data['type']}.restored", __('Restored ":name" from the trash', ['name' => $model->name]), $model);
 
-        return response()->json(['message' => 'تمت الاستعادة بنجاح.']);
+        return response()->json(['message' => __('Restored.')]);
     }
 
     public function forceDelete(Request $request, string $type, int $id, StorageQuotaService $quota): JsonResponse
@@ -70,9 +70,9 @@ class TrashController extends Controller
             $this->purgeFolder($folder, $quota, $user);
         }
 
-        ActivityLog::record("{$type}.deleted_permanently", 'حذف عنصر نهائياً من سلة المحذوفات');
+        ActivityLog::record("{$type}.deleted_permanently", __('Permanently deleted an item from the trash'));
 
-        return response()->json(['message' => 'تم الحذف النهائي.']);
+        return response()->json(['message' => __('Permanently deleted.')]);
     }
 
     public function empty(Request $request, StorageQuotaService $quota): JsonResponse
@@ -89,9 +89,9 @@ class TrashController extends Controller
             $this->purgeFolder($folder, $quota, $user);
         }
 
-        ActivityLog::record('trash.emptied', 'أفرغ سلة المحذوفات بالكامل');
+        ActivityLog::record('trash.emptied', __('Emptied the whole trash'));
 
-        return response()->json(['message' => 'تم إفراغ سلة المحذوفات.']);
+        return response()->json(['message' => __('Trash emptied.')]);
     }
 
     private function purgeFolder(Folder $folder, StorageQuotaService $quota, $user): void

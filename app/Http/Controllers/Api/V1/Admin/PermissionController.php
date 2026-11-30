@@ -42,7 +42,7 @@ class PermissionController extends Controller
             }
         }
 
-        ActivityLog::record('admin.permissions_updated', 'حدّث مصفوفة صلاحيات الأدوار');
+        ActivityLog::record('admin.permissions_updated', __('Updated the role permission matrix'));
 
         return response()->json(['matrix' => RolePermission::matrix()]);
     }

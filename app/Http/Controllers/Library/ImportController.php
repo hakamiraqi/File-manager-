@@ -42,26 +42,26 @@ class ImportController extends Controller
     {
         return response()->streamDownload(function () {
             echo "\xEF\xBB\xBF";
-            echo "العنوان,المؤلف,ISBN,الناشر,السنة,اللغة,القسم,عدد النسخ,الرف\n";
-            echo "Oral and Maxillofacial Surgery,Peterson,9780323414920,Elsevier,2018,English,الدراسات الأولية / جراحة الفم,3,A3\n";
+            echo "title,authors,isbn,publisher,year,language,section,copies,shelf\n";
+            echo "Oral and Maxillofacial Surgery,Peterson,9780323414920,Elsevier,2018,English,Surgery,3,A3\n";
         }, 'library-books-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function store(Request $request, SpreadsheetReader $reader): RedirectResponse
     {
         $request->validate(['file' => ['required', 'file', 'max:20480', 'mimes:xlsx,csv,txt']], [
-            'file.mimes' => 'الملف يجب أن يكون Excel (.xlsx) أو CSV.',
+            'file.mimes' => __('The file must be Excel (.xlsx) or CSV.'),
         ]);
 
         $file = $request->file('file');
         $rows = $reader->read($file->getRealPath(), $file->getClientOriginalExtension());
         if (count($rows) < 2) {
-            return back()->withErrors(['file' => 'الملف فارغ أو لا يحتوي صف عناوين للأعمدة.']);
+            return back()->withErrors(['file' => __('The file is empty or has no header row.')]);
         }
 
         $map = $this->mapHeader(array_shift($rows));
         if (! isset($map['title'])) {
-            return back()->withErrors(['file' => 'لم أجد عمود «العنوان» (title) في الصف الأول.']);
+            return back()->withErrors(['file' => __('No «title» column was found in the first row.')]);
         }
 
         $added = 0;
@@ -107,11 +107,11 @@ class ImportController extends Controller
             }
         });
 
-        ActivityLog::record('library.import', "استورد {$added} كتاباً ({$copies} نسخة) إلى المكتبة");
+        ActivityLog::record('library.import', __('Imported :added books (:copies copies) into the library', ['added' => $added, 'copies' => $copies]));
 
-        $msg = "تم استيراد {$added} كتاباً و{$copies} نسخة.";
+        $msg = __('Imported :added books and :copies copies.', ['added' => $added, 'copies' => $copies]);
         if ($skipped) {
-            $msg .= ' تم تخطي الصفوف ذات الباركود المكرر: '.implode('، ', array_slice($skipped, 0, 20));
+            $msg .= ' '.__('Rows with a duplicate barcode were skipped: :rows', ['rows' => implode(', ', array_slice($skipped, 0, 20))]);
         }
 
         return back()->with('success', $msg);
@@ -148,9 +148,9 @@ class ImportController extends Controller
             }
         } catch (\Throwable $e) {
             report($e);
-            $msg = 'تعذّرت قراءة ملف MARC. تأكد أنه بصيغة ISO 2709 (.mrc) أو MARCXML.';
+            $msg = __('The MARC file could not be read. Make sure it is ISO 2709 (.mrc) or MARCXML.');
             if ($added + $updated) {
-                $msg .= " (أُضيف قبل التوقف {$added} وحُدّث {$updated}.)";
+                $msg .= __(' (:added added and :updated updated before it stopped.)', ['added' => $added, 'updated' => $updated]);
             }
 
             return $request->expectsJson() && ! $request->header('X-Inertia')
@@ -158,8 +158,11 @@ class ImportController extends Controller
                 : back()->withErrors(['file' => $msg]);
         }
 
-        ActivityLog::record('library.import', "استورد من MARC {$added} كتاباً جديداً و{$copies} نسخة، وحدّث {$updated}");
-        $msg = "MARC: أُضيف {$added} كتاباً و{$copies} نسخة".($updated ? "، وحُدّث {$updated}" : '').($skipped ? "، وتُخطّي {$skipped} موجود مسبقاً" : '').($bad ? "، و{$bad} سجلاً بلا عنوان" : '').'.';
+        ActivityLog::record('library.import', __('Imported from MARC :added new books and :copies copies, updated :updated', ['added' => $added, 'copies' => $copies, 'updated' => $updated]));
+        $msg = __('MARC: added :added books and :copies copies', ['added' => $added, 'copies' => $copies])
+            .($updated ? __(', updated :n', ['n' => $updated]) : '')
+            .($skipped ? __(', skipped :n that already exist', ['n' => $skipped]) : '')
+            .($bad ? __(', :n records without a title', ['n' => $bad]) : '').'.';
 
         return $request->expectsJson() && ! $request->header('X-Inertia')
             ? response()->json(['message' => $msg, 'added' => $added, 'updated' => $updated, 'skipped' => $skipped, 'copies' => $copies])
@@ -233,7 +236,7 @@ class ImportController extends Controller
         if (! empty($data['section'])) {
             $query->where('section_id', $data['section']);
         }
-        ActivityLog::record('library.export', 'صدّر فهرس المكتبة بصيغة MARC');
+        ActivityLog::record('library.export', __('Exported the library catalogue as MARC'));
 
         return response()->streamDownload(function () use ($query, $xml, $data) {
             if ($xml) {

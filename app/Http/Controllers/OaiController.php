@@ -153,7 +153,7 @@ class OaiController extends Controller
         };
         $add('title', $f->thesis_title ?: $f->name);
         $add('creator', $f->researcher_name);
-        $add('contributor', $f->supervisor_name ? $f->supervisor_name.' (مشرف)' : null);
+        $add('contributor', $f->supervisor_name ? $f->supervisor_name.' ('.__('supervisor').')' : null);
         $add('subject', $f->subject);
         foreach (preg_split('/[,،]+/u', (string) $f->keywords) as $k) {
             $add('subject', trim($k));
@@ -162,7 +162,7 @@ class OaiController extends Controller
         $add('publisher', collect([$f->university, $f->college, $f->department])->filter()->implode(' - ') ?: $f->publisher);
         $add('date', $f->defense_date?->format('Y-m-d') ?: $f->publication_year);
         $add('type', 'Thesis');
-        $add('type', ThesisCatalog::DEGREE_LABELS[$f->degree] ?? null);
+        $add('type', ThesisCatalog::degreeLabels()[$f->degree] ?? null);
         $add('format', 'application/pdf');
         $add('identifier', route('guest.show', $f->id));
         $add('language', $f->language && $f->language !== 'other' ? $f->language : null);

@@ -47,16 +47,16 @@ class TwoFactorAuthenticatedSessionController extends Controller
                 ->first(fn (string $stored) => hash_equals($stored, $data['recovery_code']));
 
             if (! $match) {
-                throw ValidationException::withMessages(['recovery_code' => 'رمز الاسترداد غير صحيح.']);
+                throw ValidationException::withMessages(['recovery_code' => __('The recovery code is incorrect.')]);
             }
 
             $user->consumeRecoveryCode($match);
         } elseif (! empty($data['code'])) {
             if (! $twoFactor->verify($user->two_factor_secret, $data['code'])) {
-                throw ValidationException::withMessages(['code' => 'رمز التحقق غير صحيح.']);
+                throw ValidationException::withMessages(['code' => __('The verification code is incorrect.')]);
             }
         } else {
-            throw ValidationException::withMessages(['code' => 'الرجاء إدخال رمز التحقق أو رمز استرداد.']);
+            throw ValidationException::withMessages(['code' => __('Please enter a verification code or a recovery code.')]);
         }
 
         $remember = $request->session()->pull('login.remember', false);

@@ -30,7 +30,7 @@ class VideoCommentController extends Controller
         $this->authorize('view', $file);
 
         if (! $request->user()->canPerform('comment')) {
-            throw new AuthorizationException('لا تملك صلاحية التعليق على الفيديوهات.');
+            throw new AuthorizationException(__('You do not have permission to comment on videos.'));
         }
 
         $data = $request->validate([
@@ -44,12 +44,12 @@ class VideoCommentController extends Controller
             'body' => $data['body'],
             'timestamp_seconds' => $data['timestamp_seconds'] ?? null,
         ]);
-        \App\Services\Notify::to($file->user, 'files', 'video_comment', "تعليق جديد على «{$file->name}»",
+        \App\Services\Notify::to($file->user, 'files', 'video_comment', __('New comment on «:name»', ['name' => $file->name]),
             $request->user()->name.': '.\Illuminate\Support\Str::limit($data['body'], 140), route('dashboard', $file->folder_id ? ['folder' => $file->folder_id] : [], false), $request->user());
 
-        ActivityLog::record('video_comment.created', "علّق على الفيديو \"{$file->name}\"", $file);
+        ActivityLog::record('video_comment.created', __('Commented on video ":name"', ['name' => $file->name]), $file);
 
-        return back()->with('success', 'تمت إضافة التعليق.');
+        return back()->with('success', __('Comment added.'));
     }
 
     /**
@@ -65,8 +65,8 @@ class VideoCommentController extends Controller
         $file = $comment->file;
         $comment->delete();
 
-        ActivityLog::record('video_comment.deleted', "حذف تعليقاً من الفيديو \"{$file->name}\"", $file);
+        ActivityLog::record('video_comment.deleted', __('Deleted a comment from video ":name"', ['name' => $file->name]), $file);
 
-        return back()->with('success', 'تم حذف التعليق.');
+        return back()->with('success', __('Comment deleted.'));
     }
 }

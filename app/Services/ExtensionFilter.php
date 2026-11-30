@@ -7,8 +7,8 @@ use App\Models\Setting;
 /**
  * Admin-editable allow/reject list layered on top of the hard-coded
  * "forbidden_extensions" security floor in config/filenest.php (which is
- * never bypassable through settings, matching VFM keeping php/html/htm
- * always rejected regardless of "selectivext").
+ * never bypassable through settings: php/html/htm are always rejected
+ * whatever the admin's list says).
  */
 class ExtensionFilter
 {

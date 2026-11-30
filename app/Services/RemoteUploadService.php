@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Downloads a remote URL into the current user's drive (VFM's "remote
+ * Downloads a remote URL into the current user's drive (the "remote
  * uploader"). Deliberately paranoid about SSRF: only plain http(s) is
  * accepted, the resolved IP must be public/routable, redirects are not
  * followed blindly, and the download is capped at max_upload_mb.
@@ -34,7 +34,7 @@ class RemoteUploadService
         $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
 
         if (in_array($extension, config('filenest.forbidden_extensions'), true) || ! $this->extensionFilter->isAllowed($extension)) {
-            throw ValidationException::withMessages(['url' => 'نوع هذا الملف غير مسموح به.']);
+            throw ValidationException::withMessages(['url' => __('This file type is not allowed.')]);
         }
 
         $maxBytes = config('filenest.max_upload_mb') * 1024 * 1024;
@@ -45,18 +45,18 @@ class RemoteUploadService
             ->get($url);
 
         if ($response->redirect() || $response->status() >= 300 && $response->status() < 400) {
-            throw ValidationException::withMessages(['url' => 'لا يمكن رفع روابط تعيد التوجيه.']);
+            throw ValidationException::withMessages(['url' => __('Links that redirect cannot be uploaded.')]);
         }
 
         if (! $response->successful()) {
-            throw ValidationException::withMessages(['url' => 'تعذّر تنزيل الملف من الرابط المحدد.']);
+            throw ValidationException::withMessages(['url' => __('The file could not be downloaded from that link.')]);
         }
 
         $body = $response->body();
         $size = strlen($body);
 
         if ($size > $maxBytes) {
-            throw ValidationException::withMessages(['url' => 'حجم الملف يتجاوز الحد الأقصى المسموح به.']);
+            throw ValidationException::withMessages(['url' => __('The file is larger than allowed.')]);
         }
 
         $this->quota->assertHasSpace($user, $size);
@@ -80,7 +80,7 @@ class RemoteUploadService
 
         $this->quota->increment($user, $size);
 
-        ActivityLog::record('file.remote_uploaded', "رفع الملف \"{$file->name}\" من رابط خارجي", $file);
+        ActivityLog::record('file.remote_uploaded', __('Uploaded file ":name" from an external link', ['name' => $file->name]), $file);
         ExtractFileText::dispatch($file->id);
         GenerateThumbnail::dispatch($file->id);
         if ($file->isVideo()) {
@@ -103,19 +103,19 @@ class RemoteUploadService
         $parts = parse_url($url);
 
         if (! $parts || ! in_array($parts['scheme'] ?? '', ['http', 'https'], true) || empty($parts['host'])) {
-            throw ValidationException::withMessages(['url' => 'الرابط غير صالح.']);
+            throw ValidationException::withMessages(['url' => __('The link is not valid.')]);
         }
 
         $host = $parts['host'];
         $ips = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
 
         if ($ips === []) {
-            throw ValidationException::withMessages(['url' => 'تعذّر تحليل عنوان الخادم.']);
+            throw ValidationException::withMessages(['url' => __('The server address could not be resolved.')]);
         }
 
         foreach ($ips as $ip) {
             if (! $this->isPublicIp($ip)) {
-                throw ValidationException::withMessages(['url' => 'لا يمكن رفع الملفات من عناوين شبكة داخلية.']);
+                throw ValidationException::withMessages(['url' => __('Files cannot be uploaded from internal network addresses.')]);
             }
         }
     }

@@ -34,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Vite::prefetch(concurrency: 3);
 
+        // Server-side messages are written in English in the code; their
+        // translations live in lang/server/{locale}.json, apart from
+        // lang/{locale}.json, which the front end receives on every page.
+        $this->loadJsonTranslationsFrom(lang_path('server'));
+
         Relation::morphMap([
             'file' => File::class,
             'folder' => Folder::class,
@@ -43,8 +48,13 @@ class AppServiceProvider extends ServiceProvider
             $event->extendSocialite('linkedin-openid', LinkedInProvider::class);
         });
 
-        $this->configureOauthFromSettings();
-        $this->configureMailFromSettings();
+        if (\App\Support\Installer::isInstalled()) {
+            $this->configureOauthFromSettings();
+            $this->configureMailFromSettings();
+        } else {
+            // Not installed yet (see /install): nothing may touch the database.
+            \App\Support\Installer::avoidDatabaseStores();
+        }
 
         foreach ([
             'manage-appearance' => 'can_manage_appearance',
