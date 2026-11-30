@@ -5,6 +5,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import LibraryTabs from '@/Components/Library/LibraryTabs.vue';
 import { useTrans } from '@/Composables/useTrans';
+import { useMoney } from '@/Composables/useMoney';
 import { ArrowDownTrayIcon, PrinterIcon } from '@heroicons/vue/24/outline';
 import Chart from 'chart.js/auto';
 
@@ -22,7 +23,7 @@ const props = defineProps({
 const { t } = useTrans();
 const from = ref(props.filters.from);
 const to = ref(props.filters.to);
-const money = (n) => `${Number(n || 0).toLocaleString('en-US')} ${t('library.currency', 'د.ع')}`;
+const { money } = useMoney();
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 
 const monthName = (y, m) => new Date(Number(y), Number(m) - 1, 1).toLocaleDateString(`${uiLocale()}-u-nu-latn`, { month: 'long', year: 'numeric' });

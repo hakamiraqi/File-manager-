@@ -172,7 +172,7 @@ function submit() {
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <InputLabel :value="t('settings.institution_university', 'الجامعة')" />
-                            <TextInput v-model="form.institution_university" class="mt-1 block w-full" :placeholder="t('settings.institution_university_ph', 'مثال: جامعة تكريت')" />
+                            <TextInput v-model="form.institution_university" class="mt-1 block w-full" :placeholder="t('settings.institution_university_ph', 'e.g. State University')" />
                         </div>
                         <div>
                             <InputLabel :value="t('settings.institution_college', 'الكلية')" />

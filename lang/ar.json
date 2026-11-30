@@ -1420,7 +1420,7 @@
     "settings.institution_note": "تُملأ الجامعة والكلية تلقائياً في كل رسالة جديدة، والأقسام والمواضيع تظهر كخيارات جاهزة، وفق حقول المستودع الرقمي العراقي.",
     "settings.institution_title": "المؤسسة والرسائل الجامعية",
     "settings.institution_university": "الجامعة",
-    "settings.institution_university_ph": "مثال: جامعة تكريت",
+    "settings.institution_university_ph": "مثال: اسم جامعتك",
     "settings.no_changes": "لا توجد تغييرات",
     "settings.oai_enabled": "إتاحة بيانات الرسائل العامة عبر OAI-PMH (Dublin Core) لحصادها من المستودعات",
     "settings.saved": "تم الحفظ",
@@ -2256,5 +2256,10 @@
     "theme.tu-islamic": "كلية العلوم الإسلامية",
     "theme.plain-clay": "طين رافدي",
     "theme.plain-night": "ليلي",
-    "theme.plain-archive": "أرشيف رسمي"
+    "theme.plain-archive": "أرشيف رسمي",
+    "currency.IQD": "د.ع",
+    "currency.USD": "$",
+    "currency.EUR": "€",
+    "currency.SAR": "ر.س",
+    "currency.AED": "د.إ"
 }

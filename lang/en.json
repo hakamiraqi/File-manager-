@@ -619,7 +619,7 @@
     "folder.college": "College",
     "folder.defense_date": "Defence date",
     "folder.department": "Department",
-    "folder.iqdr_receipt": "Iraqi Digital Repository deposit receipt number",
+    "folder.iqdr_receipt": "Repository deposit receipt number",
     "folder.keywords": "Keywords",
     "folder.keywords_ph": "Type a word and press Enter",
     "folder.lang_ar": "Arabic",
@@ -1417,10 +1417,10 @@
     "settings.has_errors": "Check the marked fields",
     "settings.institution_college": "College",
     "settings.institution_college_ph": "e.g. College of Dentistry",
-    "settings.institution_note": "The university and college are filled in automatically on every new thesis, and the departments and subjects show as ready choices, following the Iraqi Digital Repository's fields.",
+    "settings.institution_note": "The university and college are filled in automatically on every new thesis, and the departments and subjects show as ready choices.",
     "settings.institution_title": "Institution and theses",
     "settings.institution_university": "University",
-    "settings.institution_university_ph": "e.g. University of Tikrit",
+    "settings.institution_university_ph": "e.g. State University",
     "settings.no_changes": "No changes",
     "settings.oai_enabled": "Make public thesis records available over OAI-PMH (Dublin Core) for repositories to harvest",
     "settings.saved": "Saved",
@@ -1445,7 +1445,7 @@
     "thesis.import_into": "Inside folder",
     "thesis.import_root": "Home",
     "thesis.import_title": "Import theses from Excel",
-    "thesis.iqdr_deposited": "Deposited in the Iraqi Digital Repository",
+    "thesis.iqdr_deposited": "Deposited in the national repository",
     "thesis.language": "Language",
     "thesis.less": "Hide",
     "thesis.none": "No matching theses. Change any folder's type to «thesis» in its folder information to show it here.",
@@ -2256,5 +2256,6 @@
     "theme.tu-islamic": "College of Islamic Sciences",
     "theme.plain-clay": "Mesopotamian clay",
     "theme.plain-night": "Night",
-    "theme.plain-archive": "Official archive"
+    "theme.plain-archive": "Official archive",
+    "currency.IQD": "IQD"
 }

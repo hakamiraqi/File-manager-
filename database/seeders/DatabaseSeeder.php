@@ -14,11 +14,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // The installation's language (APP_LOCALE) decides the starting names.
+        $locale = config('app.locale', 'en');
+        $arabic = $locale === 'ar';
+
         Setting::setMany([
-            'site_name' => 'مسماري',
+            'site_name' => $arabic ? 'مسماري' : 'Masmari',
             'registration_enabled' => '1',
             'registration_role' => 'user',
-            'default_locale' => 'ar',
+            'default_locale' => $locale,
             'active_skin' => 'clay',
             'custom_css' => '',
             'default_quota_mb' => (string) config('filenest.default_quota_mb'),
@@ -34,7 +38,7 @@ class DatabaseSeeder extends Seeder
 
         if (! User::where('email', 'admin@filenest.test')->exists()) {
             User::create([
-                'name' => 'مدير النظام',
+                'name' => $arabic ? 'مدير النظام' : 'Administrator',
                 'email' => 'admin@filenest.test',
                 'password' => Hash::make('password'),
                 'role' => 'admin',

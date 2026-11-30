@@ -89,6 +89,7 @@ class HandleInertiaRequests extends Middleware
                 'locale' => $locale,
                 'locales' => \App\Support\Locales::active(),
                 'timezone' => \App\Support\LocalTime::zone(),
+                'currency' => \App\Support\Money::currency(),
                 'guestAccessEnabled' => (bool) ($settings['guest_access_enabled'] ?? false),
                 // Which parts of the visitors' site are switched on.
                 'publicSite' => \App\Support\PublicSite::sections(),

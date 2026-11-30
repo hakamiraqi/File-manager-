@@ -6,6 +6,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import LibraryTabs from '@/Components/Library/LibraryTabs.vue';
 import NumberStepper from '@/Components/NumberStepper.vue';
 import { useTrans } from '@/Composables/useTrans';
+import { useMoney } from '@/Composables/useMoney';
 import {
     AcademicCapIcon, ArrowPathIcon, BanknotesIcon, BellAlertIcon, BellIcon, BookmarkIcon, BookOpenIcon, BriefcaseIcon,
     CalendarDaysIcon, CalendarIcon, GlobeAltIcon, TrashIcon, LinkIcon, CheckCircleIcon, ClockIcon, ExclamationTriangleIcon, InformationCircleIcon, PlusIcon, Squares2X2Icon,
@@ -13,6 +14,7 @@ import {
 } from '@heroicons/vue/24/outline';
 
 const { t } = useTrans();
+const { unit: moneyUnit } = useMoney();
 const props = defineProps({
     rules: Object, holidays: Array, sruServers: { type: Array, default: () => [] }, sruDefaults: { type: Array, default: () => [] },
     koha: { type: Object, default: () => ({}) }, canEditKoha: { type: Boolean, default: false }, marcOrg: { type: String, default: '' },
@@ -113,7 +115,7 @@ const FIELDS = [
     { key: 'loan_days', icon: CalendarDaysIcon, label: t('library.rule.loan_days_short', 'مدة الاستعارة'), unit: t('library.unit.day', 'يوم'), max: 365 },
     { key: 'max_loans', icon: BookOpenIcon, label: t('library.rule.max_loans_short', 'أقصى عدد كتب معاً'), unit: t('library.unit.book', 'كتاب'), max: 100 },
     { key: 'renewals', icon: ArrowPathIcon, label: t('library.rule.renewals', 'مرات التجديد'), unit: t('library.unit.times', 'مرة'), max: 20 },
-    { key: 'fine_per_day', icon: BanknotesIcon, label: t('library.rule.fine_short', 'الغرامة اليومية'), unit: t('library.unit.iqd', 'د.ع'), max: 100000, step: 250 },
+    { key: 'fine_per_day', icon: BanknotesIcon, label: t('library.rule.fine_short', 'الغرامة اليومية'), unit: moneyUnit(), max: 100000, step: 250 },
 ];
 const GENERAL = [
     { key: 'hold_hours', icon: BookmarkIcon, label: t('library.rule.hold_hours_short', 'الاحتفاظ بالكتاب المحجوز'), hint: t('library.rule.hold_hours_hint', 'بعد إرجاع الكتاب يُحجز للقارئ التالي هذه المدة، ثم ينتقل لمن بعده.'), unit: t('library.unit.hour', 'ساعة'), max: 720, step: 12 },
@@ -125,7 +127,7 @@ const GENERAL = [
 function summary(type) {
     const r = form.types[type];
     const fine = r.fine_per_day > 0
-        ? t('library.sum.fine', 'a late fine of :fine :cur per day', { fine: Number(r.fine_per_day).toLocaleString('en-US'), cur: t('library.unit.iqd', 'IQD') })
+        ? t('library.sum.fine', 'a late fine of :fine :cur per day', { fine: Number(r.fine_per_day).toLocaleString('en-US'), cur: moneyUnit() })
         : t('library.sum.no_fine', 'no late fine');
     const renew = r.renewals > 0 ? t('library.sum.renew', 'can renew :n time(s)', { n: r.renewals }) : t('library.sum.no_renew', 'no renewals');
     return t('library.sum.line', 'Borrows up to :max book(s) for :days days, :renew, :fine.', { max: r.max_loans, days: r.loan_days, renew, fine });

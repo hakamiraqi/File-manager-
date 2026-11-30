@@ -5,13 +5,14 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
 import LibraryTabs from '@/Components/Library/LibraryTabs.vue';
 import { useTrans } from '@/Composables/useTrans';
+import { useMoney } from '@/Composables/useMoney';
 import { CheckCircleIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline';
 
 const { t } = useTrans();
 const props = defineProps({ loans: Object, filters: Object, counts: Object, holds: Array });
 const cancelHold = (h) => router.delete(route('library.holds.destroy', h.id), { preserveScroll: true });
 const q = ref(props.filters.q ?? '');
-const money = (n) => `${Number(n || 0).toLocaleString('en-US')} ${t('library.currency', 'د.ع')}`;
+const { money } = useMoney();
 const go = (filter) => router.get(route('library.manage.loans'), { filter, q: q.value || undefined }, { preserveState: true });
 const post = (name, loan) => router.post(route(name, loan.id), {}, { preserveScroll: true });
 const tabs = [
