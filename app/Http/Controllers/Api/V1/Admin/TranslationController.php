@@ -48,9 +48,9 @@ class TranslationController extends Controller
             ['value' => $data['value']],
         );
 
-        ActivityLog::record('admin.translation_updated', "حدّث نص الترجمة \"{$data['key']}\" ({$data['locale']})");
+        ActivityLog::record('admin.translation_updated', __('Updated translation ":key" (:locale)', ['key' => $data['key'], 'locale' => $data['locale']]));
 
-        return response()->json(['message' => 'تم حفظ الترجمة.']);
+        return response()->json(['message' => __('Translation saved.')]);
     }
 
     public function reset(Request $request): JsonResponse
@@ -63,7 +63,7 @@ class TranslationController extends Controller
         TranslationOverride::where('locale', $data['locale'])->where('key', $data['key'])->delete();
         Cache::forget("translations.{$data['locale']}");
 
-        return response()->json(['message' => 'تمت إعادة النص الأصلي.']);
+        return response()->json(['message' => __('Original text restored.')]);
     }
 
     /**

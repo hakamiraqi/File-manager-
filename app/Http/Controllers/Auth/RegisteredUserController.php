@@ -24,7 +24,7 @@ class RegisteredUserController extends Controller
      */
     public function create(Request $request, CaptchaValidator $captcha): Response
     {
-        abort_unless(Setting::get('registration_enabled', '1') === '1', 403, 'التسجيل الذاتي معطّل حالياً. الرجاء التواصل مع الإدارة.');
+        abort_unless(Setting::get('registration_enabled', '1') === '1', 403, __('Self-registration is turned off. Please contact the administration.'));
 
         return Inertia::render('Auth/Register', [
             'captcha' => $this->captchaProps($request, $captcha),
@@ -61,7 +61,7 @@ class RegisteredUserController extends Controller
         ]);
 
         event(new Registered($user));
-        \App\Services\Notify::to(\App\Services\Notify::admins('can_manage_users'), 'admin', 'user_registered', "مستخدم جديد: {$user->name}",
+        \App\Services\Notify::to(\App\Services\Notify::admins('can_manage_users'), 'admin', 'user_registered', __('New user: :name', ['name' => $user->name]),
             $user->email, route('admin.users.index', ['q' => $user->email], false));
 
         $notifier->registrationOccurred($user);

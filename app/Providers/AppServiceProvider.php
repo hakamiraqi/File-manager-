@@ -34,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Vite::prefetch(concurrency: 3);
 
+        // Server-side messages are written in English in the code; their
+        // translations live in lang/server/{locale}.json, apart from
+        // lang/{locale}.json, which the front end receives on every page.
+        $this->loadJsonTranslationsFrom(lang_path('server'));
+
         Relation::morphMap([
             'file' => File::class,
             'folder' => Folder::class,

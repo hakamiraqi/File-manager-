@@ -125,9 +125,9 @@ class OcrController extends Controller
         $data['ocr_all_day_days'] = implode(',', collect($data['ocr_all_day_days'] ?? [])->unique()->sort()->all());
 
         Setting::setMany(collect($data)->reject(fn ($v) => $v === null)->map(fn ($v) => (string) $v)->all());
-        ActivityLog::record('settings.ocr', 'حدّث إعدادات التعرف على النصوص');
+        ActivityLog::record('settings.ocr', __('Updated text recognition settings'));
 
-        return back()->with('success', 'تم حفظ إعدادات التعرف على النصوص.');
+        return back()->with('success', __('Text recognition settings saved.'));
     }
 
     /** Queue every file that needs OCR now (otherwise each round adds up to 1000). */
@@ -135,21 +135,21 @@ class OcrController extends Controller
     {
         $n = $runner->enqueue(null);
 
-        return back()->with('success', $n ? "أُضيف {$n} ملف إلى قائمة الانتظار." : 'لا توجد ملفات جديدة تحتاج تعرفاً.');
+        return back()->with('success', $n ? __(':n files added to the queue.', ['n' => $n]) : __('No new files need recognition.'));
     }
 
     public function runNow(): RedirectResponse
     {
         RunOcrNow::dispatch();
 
-        return back()->with('success', 'بدأت دفعة قصيرة (5 ملفات) الآن، وتتوقف إذا انشغل الحاسوب.');
+        return back()->with('success', __('A short batch (5 files) started now; it stops if the computer gets busy.'));
     }
 
     public function retryFailed(): RedirectResponse
     {
         $n = File::where('ocr_status', 'failed')->update(['ocr_status' => 'pending', 'ocr_attempts' => 0, 'ocr_error' => null, 'ocr_priority' => 0]);
 
-        return back()->with('success', "أُعيد {$n} ملف إلى قائمة الانتظار.");
+        return back()->with('success', __(':n files went back to the queue.', ['n' => $n]));
     }
 
     public function file(Request $request, File $file, string $action): RedirectResponse
@@ -163,9 +163,9 @@ class OcrController extends Controller
         $file->forceFill($changes)->save();
 
         return back()->with('success', match ($action) {
-            'retry' => 'أُعيد الملف إلى قائمة الانتظار.',
-            'skip' => 'لن يُعالج هذا الملف.',
-            default => 'سيُعالج هذا الملف أولاً.',
+            'retry' => __('The file went back to the queue.'),
+            'skip' => __('This file will not be processed.'),
+            default => __('This file will be processed first.'),
         });
     }
 }

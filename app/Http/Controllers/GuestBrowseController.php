@@ -84,7 +84,7 @@ class GuestBrowseController extends Controller
             app(\App\Services\CaptchaValidator::class)->assertValid($request);
         }
 
-        \App\Models\ActivityLog::record('file.downloaded', "زائر غير مسجّل حمّل الملف \"{$file->name}\"", $file);
+        \App\Models\ActivityLog::record('file.downloaded', __('A visitor downloaded file ":name"', ['name' => $file->name]), $file);
 
         return response()->download($file->searchablePdf() ?? $file->disk()->path($file->path), $file->name);
     }

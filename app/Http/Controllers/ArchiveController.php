@@ -102,20 +102,20 @@ class ArchiveController extends Controller
                 'archive_classified_at' => now(),
             ])->save();
         }
-        ActivityLog::record('file.archive', "صنّف الملف \"{$file->name}\": ".($file->archive_label ?? 'بلا تصنيف'), $file);
+        ActivityLog::record('file.archive', __('Categorised file ":name": :label', ['name' => $file->name, 'label' => $file->archive_label ?? __('No category')]), $file);
 
         return $request->wantsJson()
             ? response()->json(['rule' => $file->archiveRule?->only(['id', 'name', 'color'])])
-            : back()->with('success', 'تم تحديث تصنيف الملف.');
+            : back()->with('success', __('File category updated.'));
     }
 
     public function storeRule(Request $request): RedirectResponse
     {
         $this->admin($request);
         $rule = ArchiveRule::create($this->ruleData($request));
-        ActivityLog::record('archive.rule', "أضاف تصنيف الأرشفة \"{$rule->name}\"", $rule);
+        ActivityLog::record('archive.rule', __('Added archive category ":name"', ['name' => $rule->name]), $rule);
 
-        return back()->with('success', 'تمت إضافة التصنيف.');
+        return back()->with('success', __('Category added.'));
     }
 
     public function updateRule(Request $request, ArchiveRule $rule): RedirectResponse
@@ -123,19 +123,19 @@ class ArchiveController extends Controller
         $this->admin($request);
         $rule->update($this->ruleData($request));
         File::where('archive_rule_id', $rule->id)->update(['archive_label' => $rule->name]);
-        ActivityLog::record('archive.rule', "عدّل تصنيف الأرشفة \"{$rule->name}\"", $rule);
+        ActivityLog::record('archive.rule', __('Edited archive category ":name"', ['name' => $rule->name]), $rule);
 
-        return back()->with('success', 'تم حفظ التصنيف.');
+        return back()->with('success', __('Category saved.'));
     }
 
     public function destroyRule(Request $request, ArchiveRule $rule): RedirectResponse
     {
         $this->admin($request);
         File::where('archive_rule_id', $rule->id)->update(['archive_label' => null, 'archive_rule_id' => null, 'archive_manual' => false]);
-        ActivityLog::record('archive.rule', "حذف تصنيف الأرشفة \"{$rule->name}\"", $rule);
+        ActivityLog::record('archive.rule', __('Deleted archive category ":name"', ['name' => $rule->name]), $rule);
         $rule->delete();
 
-        return back()->with('success', 'تم حذف التصنيف.');
+        return back()->with('success', __('Category deleted.'));
     }
 
     /** «جرّب نصاً»: which categories a pasted text would go to, and the number and date found. */
@@ -160,11 +160,11 @@ class ArchiveController extends Controller
         if (array_key_exists('enabled', $data)) {
             Setting::set('archive_enabled', $data['enabled'] ? '1' : '0');
 
-            return back()->with('success', $data['enabled'] ? 'تم تشغيل الأرشفة التلقائية.' : 'تم إيقاف الأرشفة التلقائية.');
+            return back()->with('success', $data['enabled'] ? __('Automatic archiving turned on.') : __('Automatic archiving turned off.'));
         }
         ClassifyArchive::dispatch();
 
-        return back()->with('success', 'بدأت إعادة تصنيف الملفات؛ تظهر النتائج خلال دقائق.');
+        return back()->with('success', __('Re-sorting files has started; results appear within minutes.'));
     }
 
     private function ruleData(Request $request): array

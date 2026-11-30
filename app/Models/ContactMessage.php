@@ -10,15 +10,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ContactMessage extends Model
 {
     public const KINDS = [
-        'inquiry' => 'استفسار',
-        'book_request' => 'طلب كتاب',
-        'thesis_request' => 'طلب رسالة أو أطروحة',
-        'suggestion' => 'اقتراح',
-        'complaint' => 'شكوى',
-        'other' => 'أخرى',
+        'inquiry' => 'Inquiry',
+        'book_request' => 'Book request',
+        'thesis_request' => 'Thesis request',
+        'suggestion' => 'Suggestion',
+        'complaint' => 'Complaint',
+        'other' => 'Other',
     ];
 
-    public const STATUSES = ['new' => 'جديد', 'in_progress' => 'قيد المتابعة', 'closed' => 'مغلق'];
+    public const STATUSES = ['new' => 'New', 'in_progress' => 'In progress', 'closed' => 'Closed'];
 
     protected function casts(): array
     {

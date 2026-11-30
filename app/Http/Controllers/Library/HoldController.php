@@ -19,8 +19,8 @@ class HoldController extends Controller
         $hold = $this->holds->place(LibraryMember::forUser($request->user()), $book);
 
         return back()->with('success', $hold->status === Hold::READY
-            ? 'تم الحجز. الكتاب جاهز للاستلام من المكتبة.'
-            : 'تم الحجز. سنبلغك عند توفر نسخة.');
+            ? __('Hold placed. The book is ready to collect at the library.')
+            : __('Hold placed. We will tell you when a copy is available.'));
     }
 
     public function destroy(Request $request, Hold $hold): RedirectResponse
@@ -31,6 +31,6 @@ class HoldController extends Controller
 
         $this->holds->cancel($hold);
 
-        return back()->with('success', 'تم إلغاء الحجز.');
+        return back()->with('success', __('Hold cancelled.'));
     }
 }

@@ -24,7 +24,7 @@ class AuthController extends Controller
      */
     public function register(Request $request, NotificationDispatcher $notifier): JsonResponse
     {
-        abort_unless(Setting::get('registration_enabled', '1') === '1', 403, 'التسجيل الذاتي معطّل حالياً. الرجاء التواصل مع الإدارة.');
+        abort_unless(Setting::get('registration_enabled', '1') === '1', 403, __('Self-registration is turned off. Please contact the administration.'));
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -43,7 +43,7 @@ class AuthController extends Controller
         ]);
 
         event(new Registered($user));
-        \App\Services\Notify::to(\App\Services\Notify::admins('can_manage_users'), 'admin', 'user_registered', "مستخدم جديد: {$user->name}",
+        \App\Services\Notify::to(\App\Services\Notify::admins('can_manage_users'), 'admin', 'user_registered', __('New user: :name', ['name' => $user->name]),
             $user->email, route('admin.users.index', ['q' => $user->email], false));
         $notifier->registrationOccurred($user);
 
@@ -67,13 +67,13 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'email' => ['بيانات الدخول غير صحيحة.'],
+                'email' => [__('These credentials are incorrect.')],
             ]);
         }
 
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'email' => ['تم تعليق هذا الحساب. الرجاء التواصل مع الإدارة.'],
+                'email' => [__('This account is suspended. Please contact the administration.')],
             ]);
         }
 
@@ -120,16 +120,16 @@ class AuthController extends Controller
                 ->first(fn (string $stored) => hash_equals($stored, $data['recovery_code']));
 
             if (! $match) {
-                throw ValidationException::withMessages(['recovery_code' => ['رمز الاسترداد غير صحيح.']]);
+                throw ValidationException::withMessages(['recovery_code' => [__('The recovery code is incorrect.')]]);
             }
 
             $user->consumeRecoveryCode($match);
         } elseif (! empty($data['code'])) {
             if (! $twoFactor->verify($user->two_factor_secret, $data['code'])) {
-                throw ValidationException::withMessages(['code' => ['رمز التحقق غير صحيح.']]);
+                throw ValidationException::withMessages(['code' => [__('The verification code is incorrect.')]]);
             }
         } else {
-            throw ValidationException::withMessages(['code' => ['الرجاء إدخال رمز التحقق أو رمز استرداد.']]);
+            throw ValidationException::withMessages(['code' => [__('Please enter a verification code or a recovery code.')]]);
         }
 
         $user->forceFill(['last_login_at' => now()])->save();
@@ -145,7 +145,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'تم تسجيل الخروج.']);
+        return response()->json(['message' => __('Logged out.')]);
     }
 
     public function me(Request $request): JsonResponse
@@ -169,7 +169,7 @@ class AuthController extends Controller
     private function resolvePendingTwoFactorUser(string $token): User
     {
         $invalid = fn () => ValidationException::withMessages([
-            'two_factor_token' => ['انتهت صلاحية الجلسة، الرجاء تسجيل الدخول مرة أخرى.'],
+            'two_factor_token' => [__('The session expired, please sign in again.')],
         ]);
 
         try {

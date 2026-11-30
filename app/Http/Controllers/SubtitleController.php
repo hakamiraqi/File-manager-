@@ -48,7 +48,7 @@ class SubtitleController extends Controller
             'path' => $path,
         ]);
 
-        ActivityLog::record('subtitle.uploaded', "أضاف ترجمة \"{$subtitle->label}\" للملف \"{$file->name}\"", $file);
+        ActivityLog::record('subtitle.uploaded', __('Added subtitles ":label" to file ":name"', ['label' => $subtitle->label, 'name' => $file->name]), $file);
 
         return back()->with('success', 'تمت إضافة الترجمة.');
     }
@@ -73,8 +73,8 @@ class SubtitleController extends Controller
         $label = $subtitle->label;
         $subtitle->delete();
 
-        ActivityLog::record('subtitle.deleted', "حذف ترجمة \"{$label}\" من الملف \"{$file->name}\"", $file);
+        ActivityLog::record('subtitle.deleted', __('Deleted subtitles ":label" from file ":name"', ['label' => $label, 'name' => $file->name]), $file);
 
-        return back()->with('success', 'تم حذف الترجمة.');
+        return back()->with('success', __('Subtitles deleted.'));
     }
 }

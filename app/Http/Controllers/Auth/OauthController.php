@@ -46,13 +46,13 @@ class OauthController extends Controller
             $user = $email ? User::where('email', $email)->first() : null;
 
             if (! $user) {
-                abort_unless(Setting::get('registration_enabled', '1') === '1', 403, 'التسجيل الذاتي معطّل حالياً.');
+                abort_unless(Setting::get('registration_enabled', '1') === '1', 403, __('Self-registration is turned off.'));
 
                 $quotaMb = (int) Setting::get('default_quota_mb', config('filenest.default_quota_mb'));
 
                 $user = DB::transaction(function () use ($oauthUser, $email, $quotaMb) {
                     $user = User::create([
-                        'name' => $oauthUser->getName() ?: $oauthUser->getNickname() ?: 'مستخدم جديد',
+                        'name' => $oauthUser->getName() ?: $oauthUser->getNickname() ?: __('New user'),
                         'email' => $email ?: Str::uuid().'@users.filenest.local',
                         'password' => null,
                         'role' => Setting::get('registration_role', 'user'),
@@ -74,7 +74,7 @@ class OauthController extends Controller
             ]);
         }
 
-        abort_unless($user->is_active, 403, 'هذا الحساب معطّل. الرجاء التواصل مع الإدارة.');
+        abort_unless($user->is_active, 403, __('This account is disabled. Please contact the administration.'));
 
         Auth::login($user, remember: true);
         $user->forceFill(['last_login_at' => now()])->save();

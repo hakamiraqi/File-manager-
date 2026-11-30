@@ -97,7 +97,7 @@ class ThesisController extends Controller
     {
         $user = $request->user();
         if (! $user->canPerform('new_folder')) {
-            throw new AuthorizationException('لا تملك صلاحية إنشاء مجلدات جديدة.');
+            throw new AuthorizationException(__('You do not have permission to create folders.'));
         }
         $request->validate([
             'file' => ['required', 'file', 'max:20480', 'mimes:xlsx,csv,txt'],

@@ -34,14 +34,14 @@ class ContactController extends Controller
         }
 
         return Inertia::render('Contact/Create', [
-            'kinds' => ContactMessage::KINDS,
+            'kinds' => array_map(fn ($l) => __($l), ContactMessage::KINDS),
             'about' => $about,
             'mine' => $user ? ContactMessage::where('user_id', $user->id)->latest()->limit(20)->get()
                 ->map(fn (ContactMessage $m) => [
                     'id' => $m->id, 'kind' => $m->kind, 'subject' => $m->subject, 'status' => $m->status,
                     'reply' => $m->reply, 'created_at' => $m->created_at?->toIso8601String(),
                 ]) : [],
-            'statuses' => ContactMessage::STATUSES,
+            'statuses' => array_map(fn ($l) => __($l), ContactMessage::STATUSES),
         ]);
     }
 
@@ -51,7 +51,7 @@ class ContactController extends Controller
 
         // A field people never see: bots fill it in.
         if (filled($request->input('website'))) {
-            return back()->with('success', 'تم إرسال رسالتك.');
+            return back()->with('success', __('Your message was sent.'));
         }
 
         $user = $request->user();
@@ -65,7 +65,7 @@ class ContactController extends Controller
             'about_type' => ['nullable', 'in:book,thesis'],
             'about_id' => ['nullable', 'integer'],
         ], [
-            'email.required_without' => 'اكتب بريدك الإلكتروني أو رقم هاتفك حتى نرد عليك.',
+            'email.required_without' => __('Enter your email or phone number so we can reply.'),
         ]);
 
         $msg = ContactMessage::create([
@@ -76,11 +76,11 @@ class ContactController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
-        $kind = ContactMessage::KINDS[$msg->kind];
+        $kind = __(ContactMessage::KINDS[$msg->kind]);
         $staff = self::staffFor($msg->kind);
-        Notify::to($staff, 'admin', 'contact_message', "{$kind} جديد: {$msg->subject}", "من {$msg->name}", route('contact.inbox', ['open' => $msg->id], false));
+        Notify::to($staff, 'admin', 'contact_message', __('New :kind: :subject', ['kind' => $kind, 'subject' => $msg->subject]), __('From :name', ['name' => $msg->name]), route('contact.inbox', ['open' => $msg->id], false));
 
-        return back()->with('success', "تم إرسال {$kind} برقم #{$msg->id}. سنرد عليك قريباً.");
+        return back()->with('success', __('Your :kind was sent as #:id. We will reply soon.', ['kind' => $kind, 'id' => $msg->id]));
     }
 
     public function inbox(Request $request): Response
@@ -122,8 +122,8 @@ class ContactController extends Controller
                 'open' => (int) (($counts['new'] ?? 0) + ($counts['in_progress'] ?? 0)),
                 'all' => (int) $counts->sum(),
             ],
-            'kinds' => ContactMessage::KINDS,
-            'statuses' => ContactMessage::STATUSES,
+            'kinds' => array_map(fn ($l) => __($l), ContactMessage::KINDS),
+            'statuses' => array_map(fn ($l) => __($l), ContactMessage::STATUSES),
         ]);
     }
 
@@ -143,7 +143,7 @@ class ContactController extends Controller
         ]);
 
         if ($newReply) {
-            $subject = 'رد على: '.$message->subject;
+            $subject = __('Re: :subject', ['subject' => $message->subject]);
             if ($message->email) {
                 try {
                     Mail::to($message->email)->queue(new EventNotificationMail($subject, $data['reply']));
@@ -154,16 +154,16 @@ class ContactController extends Controller
             Notify::to($message->user, 'account', 'contact_reply', $subject, \Illuminate\Support\Str::limit($data['reply'], 200), route('contact.create', [], false));
         }
 
-        ActivityLog::record('admin.contact_handled', "تابع طلب التواصل #{$message->id} ({$message->subject})");
+        ActivityLog::record('admin.contact_handled', __('Handled contact request #:id (:subject)', ['id' => $message->id, 'subject' => $message->subject]));
 
-        return back()->with('success', $newReply ? 'تم حفظ الرد وإرساله.' : 'تم تحديث الطلب.');
+        return back()->with('success', $newReply ? __('Reply saved and sent.') : __('Request updated.'));
     }
 
     public function destroy(ContactMessage $message): RedirectResponse
     {
         $message->delete();
 
-        return back()->with('success', 'تم حذف الرسالة.');
+        return back()->with('success', __('Message deleted.'));
     }
 
     /** Who hears about a new message: admins who manage settings, plus librarians for book and thesis requests. */

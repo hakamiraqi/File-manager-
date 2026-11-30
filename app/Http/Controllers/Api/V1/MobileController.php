@@ -43,7 +43,7 @@ class MobileController extends Controller
     public function theses(Request $request, ThesisCatalog $catalog): JsonResponse
     {
         $user = $request->user('sanctum');
-        abort_unless($user || PublicSite::theses(), 401, 'سجّل الدخول لتصفح الرسائل والأطاريح.');
+        abort_unless($user || PublicSite::theses(), 401, __('Sign in to browse theses and dissertations.'));
 
         $filters = $request->only(['q', 'field', 'degree', 'year', 'department', 'subject', 'language']);
         $page = $catalog->query($user, $filters)->orderByDesc('publication_year')->orderBy('thesis_title')->paginate(20);
@@ -186,8 +186,8 @@ class MobileController extends Controller
         $user = $request->user('sanctum');
 
         return response()->json([
-            'kinds' => ContactMessage::KINDS,
-            'statuses' => ContactMessage::STATUSES,
+            'kinds' => array_map(fn ($l) => __($l), ContactMessage::KINDS),
+            'statuses' => array_map(fn ($l) => __($l), ContactMessage::STATUSES),
             'mine' => $user ? ContactMessage::where('user_id', $user->id)->latest()->limit(30)->get()
                 ->map(fn (ContactMessage $m) => [
                     'id' => $m->id, 'kind' => $m->kind, 'subject' => $m->subject, 'message' => $m->message, 'status' => $m->status,
@@ -210,7 +210,7 @@ class MobileController extends Controller
             'message' => ['required', 'string', 'max:5000'],
             'about_type' => ['nullable', 'in:book,thesis'],
             'about_id' => ['nullable', 'integer'],
-        ], ['email.required_without' => 'اكتب بريدك الإلكتروني أو رقم هاتفك حتى نرد عليك.']);
+        ], ['email.required_without' => __('Enter your email or phone number so we can reply.')]);
 
         $msg = ContactMessage::create([
             ...$data,
@@ -219,10 +219,10 @@ class MobileController extends Controller
             'user_id' => $user?->id,
             'ip_address' => $request->ip(),
         ]);
-        $kind = ContactMessage::KINDS[$msg->kind];
-        Notify::to(WebContact::staffFor($msg->kind), 'admin', 'contact_message', "{$kind} جديد: {$msg->subject}", "من {$msg->name}", route('contact.inbox', ['open' => $msg->id], false));
+        $kind = __(ContactMessage::KINDS[$msg->kind]);
+        Notify::to(WebContact::staffFor($msg->kind), 'admin', 'contact_message', __('New :kind: :subject', ['kind' => $kind, 'subject' => $msg->subject]), __('From :name', ['name' => $msg->name]), route('contact.inbox', ['open' => $msg->id], false));
 
-        return response()->json(['message' => "تم إرسال {$kind} برقم #{$msg->id}. سنرد عليك قريباً.", 'id' => $msg->id], 201);
+        return response()->json(['message' => __('Your :kind was sent as #:id. We will reply soon.', ['kind' => $kind, 'id' => $msg->id]), 'id' => $msg->id], 201);
     }
 
     public function inbox(Request $request): JsonResponse
@@ -260,8 +260,8 @@ class MobileController extends Controller
                 'open' => (int) (($counts['new'] ?? 0) + ($counts['in_progress'] ?? 0)),
                 'all' => (int) $counts->sum(),
             ],
-            'kinds' => ContactMessage::KINDS,
-            'statuses' => ContactMessage::STATUSES,
+            'kinds' => array_map(fn ($l) => __($l), ContactMessage::KINDS),
+            'statuses' => array_map(fn ($l) => __($l), ContactMessage::STATUSES),
         ]);
     }
 
@@ -280,7 +280,7 @@ class MobileController extends Controller
         ]);
 
         if ($newReply) {
-            $subject = 'رد على: '.$message->subject;
+            $subject = __('Re: :subject', ['subject' => $message->subject]);
             if ($message->email) {
                 try {
                     Mail::to($message->email)->queue(new \App\Mail\EventNotificationMail($subject, $data['reply']));
@@ -290,16 +290,16 @@ class MobileController extends Controller
             }
             Notify::to($message->user, 'account', 'contact_reply', $subject, Str::limit($data['reply'], 200), route('contact.create', [], false));
         }
-        ActivityLog::record('admin.contact_handled', "تابع طلب التواصل #{$message->id} ({$message->subject})");
+        ActivityLog::record('admin.contact_handled', __('Handled contact request #:id (:subject)', ['id' => $message->id, 'subject' => $message->subject]));
 
-        return response()->json(['message' => $newReply ? 'تم حفظ الرد وإرساله.' : 'تم تحديث الطلب.']);
+        return response()->json(['message' => $newReply ? __('Reply saved and sent.') : __('Request updated.')]);
     }
 
     public function inboxDestroy(ContactMessage $message): JsonResponse
     {
         $message->delete();
 
-        return response()->json(['message' => 'تم حذف الرسالة.']);
+        return response()->json(['message' => __('Message deleted.')]);
     }
 
     // ---- Profile picture ----

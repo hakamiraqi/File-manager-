@@ -19,7 +19,7 @@ class FileManagerController extends Controller
         $user = $request->user();
 
         if (! $user->canPerform('view')) {
-            throw new AuthorizationException('لا تملك صلاحية عرض الملفات.');
+            throw new AuthorizationException(__('You do not have permission to view files.'));
         }
 
         $folderId = $request->integer('folder') ?: null;

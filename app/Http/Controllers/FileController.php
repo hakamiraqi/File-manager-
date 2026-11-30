@@ -157,7 +157,7 @@ class FileController extends Controller
         $this->authorize('view', $file);
 
         if (! $request->user()->canPerform('view')) {
-            throw new AuthorizationException('لا تملك صلاحية عرض الملفات.');
+            throw new AuthorizationException(__('You do not have permission to view files.'));
         }
 
         if ($searchable = $file->searchablePdf()) {
@@ -184,7 +184,7 @@ class FileController extends Controller
         $this->authorize('view', $file);
 
         if (! $request->user()->canPerform('view')) {
-            throw new AuthorizationException('لا تملك صلاحية عرض الملفات.');
+            throw new AuthorizationException(__('You do not have permission to view files.'));
         }
 
         abort_unless($office->available() && $office->supports((string) $file->extension), 404);
@@ -221,7 +221,7 @@ class FileController extends Controller
         $this->authorize('view', $file);
 
         if (! $request->user()->canPerform('view')) {
-            throw new AuthorizationException('لا تملك صلاحية عرض الملفات.');
+            throw new AuthorizationException(__('You do not have permission to view files.'));
         }
 
         $variant = $file->qualities()->where('height', $quality)->firstOrFail();
@@ -257,7 +257,7 @@ class FileController extends Controller
         $this->authorize('view', $file);
 
         if (! $request->user()->canPerform('view')) {
-            throw new AuthorizationException('لا تملك صلاحية عرض الملفات.');
+            throw new AuthorizationException(__('You do not have permission to view files.'));
         }
 
         return response()->json(['content' => $file->content_text]);

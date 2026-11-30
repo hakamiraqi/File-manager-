@@ -58,7 +58,7 @@ class UserController extends Controller
         // "admin" role bypasses every per-file ownership check regardless
         // of capability flags, so a merely "manage-users" sub-admin must
         // not be able to mint a peer with full cross-user file access.
-        abort_if($data['role'] === 'admin' && ! $request->user()->is_master_admin, 403, 'إنشاء حساب مشرف يتطلب صلاحية المدير الرئيسي.');
+        abort_if($data['role'] === 'admin' && ! $request->user()->is_master_admin, 403, __('Creating an admin account needs the master admin.'));
 
         if (! $request->user()->is_master_admin) {
             foreach (self::CAPABILITY_FIELDS as $field) {
@@ -76,14 +76,14 @@ class UserController extends Controller
             ...array_intersect_key($data, array_flip(self::CAPABILITY_FIELDS)),
         ]);
 
-        ActivityLog::record('admin.user_created', "أنشأ المستخدم \"{$data['name']}\"");
+        ActivityLog::record('admin.user_created', __('Created user ":name"', ['name' => $data['name']]));
 
         return response()->json(['user' => new AdminUserResource($user)], 201);
     }
 
     public function update(Request $request, User $user): JsonResponse
     {
-        abort_if($user->is_master_admin && ! $request->user()->is_master_admin, 403, 'لا يمكن تعديل حساب المدير الرئيسي.');
+        abort_if($user->is_master_admin && ! $request->user()->is_master_admin, 403, __('The master admin account cannot be edited.'));
 
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
@@ -99,7 +99,7 @@ class UserController extends Controller
             'can_manage_settings' => ['boolean'],
         ]);
 
-        abort_if(($data['role'] ?? null) === 'admin' && $user->role !== 'admin' && ! $request->user()->is_master_admin, 403, 'ترقية مستخدم إلى مشرف يتطلب صلاحية المدير الرئيسي.');
+        abort_if(($data['role'] ?? null) === 'admin' && $user->role !== 'admin' && ! $request->user()->is_master_admin, 403, __('Promoting a user to admin needs the master admin.'));
 
         if (! $request->user()->is_master_admin) {
             foreach (self::CAPABILITY_FIELDS as $field) {
@@ -120,21 +120,21 @@ class UserController extends Controller
 
         $user->update($data);
 
-        ActivityLog::record('admin.user_updated', "حدّث بيانات المستخدم \"{$user->name}\"");
+        ActivityLog::record('admin.user_updated', __('Updated user ":name"', ['name' => $user->name]));
 
         return response()->json(['user' => new AdminUserResource($user)]);
     }
 
     public function destroy(Request $request, User $user): JsonResponse
     {
-        abort_if($user->id === $request->user()->id, 422, 'لا يمكنك حذف حسابك الخاص.');
-        abort_if($user->is_master_admin, 403, 'لا يمكن حذف حساب المدير الرئيسي.');
+        abort_if($user->id === $request->user()->id, 422, __('You cannot delete your own account.'));
+        abort_if($user->is_master_admin, 403, __('The master admin account cannot be deleted.'));
 
         Storage::disk(config('filenest.disk'))->deleteDirectory((string) $user->id);
         $user->delete();
 
-        ActivityLog::record('admin.user_deleted', "حذف المستخدم \"{$user->name}\"");
+        ActivityLog::record('admin.user_deleted', __('Deleted user ":name"', ['name' => $user->name]));
 
-        return response()->json(['message' => 'تم حذف المستخدم وجميع ملفاته.']);
+        return response()->json(['message' => __('User and all their files deleted.')]);
     }
 }

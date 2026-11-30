@@ -280,7 +280,7 @@ class PdfTools
         }
         if (! in_array($r->exitCode(), [0, 3], true)) {
             if (str_contains($r->errorOutput(), 'password')) {
-                throw new PdfToolException('كلمة المرور غير صحيحة.');
+                throw new PdfToolException(__('The password is incorrect.'));
             }
             throw new PdfToolException('تعذّر فتح الملف: '.Str::limit(trim($r->errorOutput()), 200));
         }

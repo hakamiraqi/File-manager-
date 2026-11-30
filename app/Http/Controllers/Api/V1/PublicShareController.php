@@ -50,13 +50,13 @@ class PublicShareController extends Controller
     {
         $share = Share::where('token', $token)->firstOrFail();
 
-        abort_if($share->isExpired(), 410, 'انتهت صلاحية رابط المشاركة.');
-        abort_if($share->isDownloadLimitReached(), 410, 'تم الوصول إلى الحد الأقصى لعدد مرات التنزيل.');
-        abort_unless($share->allow_download, 403, 'التنزيل غير مفعّل لهذه المشاركة.');
+        abort_if($share->isExpired(), 410, __('This share link has expired.'));
+        abort_if($share->isDownloadLimitReached(), 410, __('The download limit has been reached.'));
+        abort_unless($share->allow_download, 403, __('Downloading is not allowed for this share.'));
 
         if ($share->isPasswordProtected()) {
             $data = $request->validate(['password' => ['required', 'string']]);
-            abort_unless(Hash::check($data['password'], $share->password), 403, 'كلمة المرور غير صحيحة.');
+            abort_unless(Hash::check($data['password'], $share->password), 403, __('The password is incorrect.'));
         }
 
         $share->increment('download_count');
@@ -65,7 +65,7 @@ class PublicShareController extends Controller
             $share->update(['revoked_at' => now()]);
         }
 
-        ActivityLog::record('share.downloaded', 'حمّل زائر عنصراً مشتركاً عبر رابط عام', $share);
+        ActivityLog::record('share.downloaded', __('A visitor downloaded a shared item through a public link'), $share);
         app(NotificationDispatcher::class)->downloadOccurred($share->user, (string) $share->shareable?->name);
 
         if ($share->shareable_type === 'file') {

@@ -69,7 +69,7 @@ class PlaylistController extends Controller
             'name' => $data['name'],
         ]);
 
-        ActivityLog::record('playlist.created', "أنشأ قائمة تشغيل \"{$playlist->name}\"", $playlist);
+        ActivityLog::record('playlist.created', __('Created playlist ":name"', ['name' => $playlist->name]), $playlist);
 
         if (! empty($data['file_id'])) {
             // Any video or audio file the user may watch (2026-11-12): only their own uploads were
@@ -107,9 +107,9 @@ class PlaylistController extends Controller
 
         $playlist->delete();
 
-        ActivityLog::record('playlist.deleted', "حذف قائمة التشغيل \"{$playlist->name}\"");
+        ActivityLog::record('playlist.deleted', __('Deleted playlist ":name"', ['name' => $playlist->name]));
 
-        return redirect()->route('playlists.index')->with('success', 'تم حذف قائمة التشغيل.');
+        return redirect()->route('playlists.index')->with('success', __('Playlist deleted.'));
     }
 
     public function addItem(Request $request, Playlist $playlist): RedirectResponse
@@ -135,7 +135,7 @@ class PlaylistController extends Controller
 
         $item->delete();
 
-        return back()->with('success', 'تمت إزالة الملف من قائمة التشغيل.');
+        return back()->with('success', __('File removed from the playlist.'));
     }
 
     public function reorder(Request $request, Playlist $playlist): RedirectResponse
@@ -162,11 +162,11 @@ class PlaylistController extends Controller
     private function addFileToPlaylist(Playlist $playlist, File $file): void
     {
         if (! $file->isVideo() && ! $file->isAudio()) {
-            throw ValidationException::withMessages(['file_id' => 'يمكن إضافة ملفات الفيديو والصوت فقط إلى قوائم التشغيل.']);
+            throw ValidationException::withMessages(['file_id' => __('Only video and audio files can be added to playlists.')]);
         }
 
         if ($playlist->items()->where('file_id', $file->id)->exists()) {
-            throw ValidationException::withMessages(['file_id' => 'هذا الملف موجود بالفعل في قائمة التشغيل.']);
+            throw ValidationException::withMessages(['file_id' => __('This file is already in the playlist.')]);
         }
 
         $nextOrder = ((int) $playlist->items()->max('order')) + 1;

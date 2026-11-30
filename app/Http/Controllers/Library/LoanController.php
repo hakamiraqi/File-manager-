@@ -60,24 +60,24 @@ class LoanController extends Controller
         $this->authorizeLoan($request, $loan);
         $this->loans->renew($loan);
 
-        return back()->with('success', 'تم التجديد حتى '.$loan->fresh()->due_at->format('Y-m-d').'.');
+        return back()->with('success', __('Renewed until :date.', ['date' => $loan->fresh()->due_at->format('Y-m-d')]));
     }
 
     public function payFine(Loan $loan): RedirectResponse
     {
-        abort_if($loan->returned_at === null, 422, 'تُستوفى الغرامة بعد إرجاع الكتاب.');
+        abort_if($loan->returned_at === null, 422, __('The fine is collected after the book is returned.'));
         $loan->update(['fine_paid_at' => now()]);
-        ActivityLog::record('library.fine_paid', "استوفى غرامة {$loan->fine_amount} د.ع من {$loan->member?->name}");
+        ActivityLog::record('library.fine_paid', __('Collected a fine of :fine_amount from :name', ['fine_amount' => $loan->fine_amount, 'name' => $loan->member?->name]));
 
-        return back()->with('success', 'تم تسجيل دفع الغرامة.');
+        return back()->with('success', __('Fine payment recorded.'));
     }
 
     public function waiveFine(Loan $loan): RedirectResponse
     {
         $loan->update(['fine_waived' => true]);
-        ActivityLog::record('library.fine_waived', "أعفى {$loan->member?->name} من غرامة {$loan->fine_amount} د.ع");
+        ActivityLog::record('library.fine_waived', __('Waived a fine of :fine_amount for :name', ['name' => $loan->member?->name, 'fine_amount' => $loan->fine_amount]));
 
-        return back()->with('success', 'تم الإعفاء من الغرامة.');
+        return back()->with('success', __('Fine waived.'));
     }
 
     public function mine(Request $request): Response

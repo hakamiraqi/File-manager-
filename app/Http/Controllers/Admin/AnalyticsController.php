@@ -45,12 +45,12 @@ class AnalyticsController extends Controller
         return response()->streamDownload(function () use ($report, $period) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['الفترة', $period['from']->format('Y-m-d H:i').' → '.$period['to']->format('Y-m-d H:i').' (بتوقيت بغداد)']);
+            fputcsv($out, [__('Period'), $period['from']->format('Y-m-d H:i').' → '.$period['to']->format('Y-m-d H:i').' ('.\App\Support\LocalTime::zone().')']);
             fputcsv($out, []);
             fputcsv($out, [
-                'الترتيب', 'الموظف', 'البريد', 'الدور', 'الملفات المرفوعة', 'حجم المرفوع (MB)', 'عمليات الرفع',
-                'إدخال البيانات', 'الإعارة', 'المشاركة', 'التحميل', 'الحذف', 'مجموع النشاط', 'الفترة السابقة',
-                'نسبة المساهمة %', 'مؤشر الأداء', 'جودة البيانات %', 'السجلات المُدخلة', 'أيام النشاط', 'آخر نشاط',
+                __('Rank'), __('Staff member'), __('Email'), __('Role'), __('Files uploaded'), __('Uploaded size (MB)'), __('Uploads'),
+                __('Data entry'), __('Circulation'), __('Sharing'), __('Downloads'), __('Deletions'), __('Total activity'), __('Previous period'),
+                __('Share of work %'), __('Performance index'), __('Data quality %'), __('Records entered'), __('Active days'), __('Last activity'),
             ]);
             foreach ($report['staff'] as $s) {
                 fputcsv($out, [

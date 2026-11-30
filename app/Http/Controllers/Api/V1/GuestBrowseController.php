@@ -43,7 +43,7 @@ class GuestBrowseController extends Controller
             throw new NotFoundHttpException;
         }
 
-        ActivityLog::record('file.downloaded', "زائر غير مسجّل حمّل الملف \"{$file->name}\"", $file);
+        ActivityLog::record('file.downloaded', __('A visitor downloaded file ":name"', ['name' => $file->name]), $file);
 
         return response()->download($file->disk()->path($file->path), $file->name);
     }

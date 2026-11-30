@@ -100,7 +100,7 @@ class VideoQuestionController extends Controller
             }
         });
 
-        ActivityLog::record('video_question.created', "أضاف سؤالاً تفاعلياً للفيديو \"{$file->name}\"", $file);
+        ActivityLog::record('video_question.created', __('Added an interactive question to video ":name"', ['name' => $file->name]), $file);
 
         return back()->with('success', 'تمت إضافة السؤال.');
     }
@@ -124,7 +124,7 @@ class VideoQuestionController extends Controller
         $rows = $this->parseImportFile($request->file('file'));
 
         if (empty($rows)) {
-            throw ValidationException::withMessages(['file' => 'الملف لا يحتوي على أي أسئلة صالحة.']);
+            throw ValidationException::withMessages(['file' => __('The file has no valid questions.')]);
         }
 
         $errors = [];
@@ -143,13 +143,13 @@ class VideoQuestionController extends Controller
                 ]);
 
                 if ($validator->fails()) {
-                    $errors[] = 'السطر '.($i + 1).': '.$validator->errors()->first();
+                    $errors[] = __('Line :n: :error', ['n' => $i + 1, 'error' => $validator->errors()->first()]);
 
                     continue;
                 }
 
                 if ((int) $row['correct_index'] >= count($row['choices'])) {
-                    $errors[] = 'السطر '.($i + 1).': رقم الإجابة الصحيحة غير صالح.';
+                    $errors[] = __('Line :n: the correct answer number is not valid.', ['n' => $i + 1]);
 
                     continue;
                 }
@@ -176,11 +176,11 @@ class VideoQuestionController extends Controller
 
         if ($created === 0) {
             throw ValidationException::withMessages([
-                'file' => 'فشل استيراد كل الأسئلة: '.implode(' | ', array_slice($errors, 0, 5)),
+                'file' => __('Importing every question failed: :errors', ['errors' => implode(' | ', array_slice($errors, 0, 5))]),
             ]);
         }
 
-        ActivityLog::record('video_question.imported', "استورد {$created} سؤالاً تفاعلياً للفيديو \"{$file->name}\"", $file);
+        ActivityLog::record('video_question.imported', __('Imported :created interactive questions to video ":name"', ['created' => $created, 'name' => $file->name]), $file);
 
         $message = "تم استيراد {$created} سؤالاً بنجاح.";
         if (! empty($errors)) {
@@ -280,8 +280,8 @@ class VideoQuestionController extends Controller
         $this->assertCanManage($request);
 
         $csv = "timestamp_seconds,question,choice_1,choice_2,choice_3,choice_4,correct_index\n"
-            ."30,\"ما عاصمة العراق؟\",بغداد,القاهرة,الرياض,,0\n"
-            ."90,\"ما نتيجة 2 + 2؟\",3,4,5,6,1\n";
+            .'30,"'.__('What is the capital of France?').'",'.__('Paris').','.__('London').','.__('Rome').",,0\n"
+            .'90,"'.__('What is 2 + 2?')."\",3,4,5,6,1\n";
 
         return response($csv, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -315,7 +315,7 @@ class VideoQuestionController extends Controller
             }
         });
 
-        ActivityLog::record('video_question.updated', "حدّث سؤالاً تفاعلياً في الفيديو \"{$file->name}\"", $file);
+        ActivityLog::record('video_question.updated', __('Updated an interactive question in video ":name"', ['name' => $file->name]), $file);
 
         return back()->with('success', 'تم تحديث السؤال.');
     }
@@ -328,9 +328,9 @@ class VideoQuestionController extends Controller
 
         $question->delete();
 
-        ActivityLog::record('video_question.deleted', "حذف سؤالاً تفاعلياً من الفيديو \"{$file->name}\"", $file);
+        ActivityLog::record('video_question.deleted', __('Deleted an interactive question from video ":name"', ['name' => $file->name]), $file);
 
-        return back()->with('success', 'تم حذف السؤال.');
+        return back()->with('success', __('Question deleted.'));
     }
 
     /**
@@ -351,7 +351,7 @@ class VideoQuestionController extends Controller
         $choice = VideoQuestionChoice::where('video_question_id', $question->id)->findOrFail($data['choice_id']);
 
         if (VideoQuestionAnswer::where('video_question_id', $question->id)->where('user_id', $request->user()->id)->exists()) {
-            throw ValidationException::withMessages(['choice_id' => 'لقد أجبت على هذا السؤال من قبل.']);
+            throw ValidationException::withMessages(['choice_id' => __('You have already answered this question.')]);
         }
 
         $answer = VideoQuestionAnswer::create([
@@ -386,7 +386,7 @@ class VideoQuestionController extends Controller
         ]);
 
         if ($data['correct_index'] >= count($data['choices'])) {
-            throw ValidationException::withMessages(['correct_index' => 'الإجابة الصحيحة يجب أن تشير إلى أحد الخيارات المُدخَلة.']);
+            throw ValidationException::withMessages(['correct_index' => __('The correct answer must point to one of the choices entered.')]);
         }
 
         return $data;
@@ -408,7 +408,7 @@ class VideoQuestionController extends Controller
             $decoded = json_decode($contents, true);
 
             if (! is_array($decoded)) {
-                throw ValidationException::withMessages(['file' => 'ملف JSON غير صالح.']);
+                throw ValidationException::withMessages(['file' => __('Invalid JSON file.')]);
             }
 
             return array_map(fn ($row) => [
@@ -464,7 +464,7 @@ class VideoQuestionController extends Controller
     private function assertCanManage(Request $request): void
     {
         if (! $request->user()->canPerform('manage_questions')) {
-            throw new AuthorizationException('لا تملك صلاحية إدارة أسئلة الفيديو التفاعلي.');
+            throw new AuthorizationException(__('You do not have permission to manage interactive video questions.'));
         }
     }
 

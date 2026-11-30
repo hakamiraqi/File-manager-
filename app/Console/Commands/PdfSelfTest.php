@@ -70,9 +70,9 @@ class PdfSelfTest extends Command
             return filesize("$dir/c.pdf").' bytes'.($t->ghostscript() ? ' (Ghostscript)' : ' (qpdf)');
         });
         $check('protect', function () use ($t, $in, $dir, $must) {
-            $t->protect($in, 'كلمة-سر', ['print'], "$dir/p.pdf", $dir);
+            $t->protect($in, 'pass-word', ['print'], "$dir/p.pdf", $dir);
             $must($t->isEncrypted("$dir/p.pdf"), 'not encrypted');
-            $t->unlock("$dir/p.pdf", 'كلمة-سر', "$dir/u.pdf", $dir);
+            $t->unlock("$dir/p.pdf", 'pass-word', "$dir/u.pdf", $dir);
             $must(! $t->isEncrypted("$dir/u.pdf"), 'still encrypted');
         });
         $check('numbers', function () use ($t, $in, $dir, $must) {

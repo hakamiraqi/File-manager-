@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 class SettingController extends Controller
 {
     private const DEFAULTS = [
-        'site_name' => 'مسماري',
+        'site_name' => 'Masmari',
         'logo_path' => null,
         'header_image_path' => null,
         'registration_enabled' => '1',
@@ -99,7 +99,7 @@ class SettingController extends Controller
 
         Setting::setMany($data);
 
-        ActivityLog::record('admin.settings_updated', 'حدّث إعدادات النظام العامة');
+        ActivityLog::record('admin.settings_updated', __('Updated general settings'));
 
         return response()->json(['settings' => array_merge(self::DEFAULTS, Setting::visibleSettings())]);
     }

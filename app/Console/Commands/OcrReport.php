@@ -31,9 +31,9 @@ class OcrReport extends Command
         }
         $busy = OcrLoadSample::where('created_at', '>=', $since)->where('state', 'busy')->count();
 
-        $body = "أُنجز {$done} ملف".($failed ? "، وتعذر {$failed}" : '')."، والمتبقي {$pending}."
-            .($busy ? " توقف {$busy} دقيقة بسبب انشغال الحاسوب." : '');
-        Notify::to(Notify::admins('can_manage_settings'), 'admin', 'ocr_report', 'تقرير التعرف على النصوص', $body, route('admin.ocr.index', [], false));
+        $body = __(':done files done', ['done' => $done]).($failed ? __(', :failed failed', ['failed' => $failed]) : '').__(', :pending left.', ['pending' => $pending])
+            .($busy ? __(' Paused :busy minutes because the computer was busy.', ['busy' => $busy]) : '');
+        Notify::to(Notify::admins('can_manage_settings'), 'admin', 'ocr_report', __('Text recognition report'), $body, route('admin.ocr.index', [], false));
         $this->line($body);
 
         return self::SUCCESS;
