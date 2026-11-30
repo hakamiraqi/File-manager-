@@ -53,7 +53,7 @@ class AppServiceProvider extends ServiceProvider
             $this->configureMailFromSettings();
         } else {
             // Not installed yet (see /install): nothing may touch the database.
-            config(['session.driver' => 'file', 'cache.default' => 'file']);
+            \App\Support\Installer::avoidDatabaseStores();
         }
 
         foreach ([

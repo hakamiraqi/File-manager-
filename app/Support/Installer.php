@@ -172,6 +172,20 @@ class Installer
         return '"'.str_replace(['\\', '"', '$'], ['\\\\', '\\"', '\\$'], $value).'"';
     }
 
+    /**
+     * Before installation there is no database, so sessions and the cache
+     * that normally live there use files instead.
+     */
+    public static function avoidDatabaseStores(): void
+    {
+        if (config('session.driver') === 'database') {
+            config(['session.driver' => 'file']);
+        }
+        if (config('cache.default') === 'database') {
+            config(['cache.default' => 'file']);
+        }
+    }
+
     /** A strong random password suggestion for the admin form. */
     public static function suggestPassword(): string
     {

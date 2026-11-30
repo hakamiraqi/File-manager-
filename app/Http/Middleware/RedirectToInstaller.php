@@ -35,7 +35,7 @@ class RedirectToInstaller
         }
 
         Installer::ensureEnvironment();
-        config(['session.driver' => 'file', 'cache.default' => 'file']);
+        Installer::avoidDatabaseStores();
 
         return $next($request);
     }
