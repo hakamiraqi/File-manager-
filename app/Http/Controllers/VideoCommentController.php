@@ -49,7 +49,7 @@ class VideoCommentController extends Controller
 
         ActivityLog::record('video_comment.created', __('Commented on video ":name"', ['name' => $file->name]), $file);
 
-        return back()->with('success', 'تمت إضافة التعليق.');
+        return back()->with('success', __('Comment added.'));
     }
 
     /**

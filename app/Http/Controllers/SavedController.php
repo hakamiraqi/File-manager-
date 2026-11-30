@@ -89,7 +89,7 @@ class SavedController extends Controller
             return response()->json(['saved' => $saved]);
         }
 
-        return back()->with('success', $saved ? 'تم الحفظ في المحفوظات.' : 'أُزيل من المحفوظات.');
+        return back()->with('success', $saved ? __('Saved.') : __('Removed from saved items.'));
     }
 
     /** Hide a file (or every file) from the downloads list; the activity log itself stays. */
@@ -104,7 +104,7 @@ class SavedController extends Controller
             ->whereNull('downloads_hidden_at')
             ->update(['downloads_hidden_at' => now()]);
 
-        return back()->with('success', 'تم التحديث.');
+        return back()->with('success', __('Updated.'));
     }
 
     private function present(File|Folder $model): array

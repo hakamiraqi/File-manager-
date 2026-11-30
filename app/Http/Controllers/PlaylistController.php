@@ -79,7 +79,7 @@ class PlaylistController extends Controller
             $this->addFileToPlaylist($playlist, $file);
         }
 
-        return back()->with('success', 'تم إنشاء قائمة التشغيل.')->with('playlistId', $playlist->id);
+        return back()->with('success', __('Playlist created.'))->with('playlistId', $playlist->id);
     }
 
     public function show(Request $request, Playlist $playlist): Response
@@ -98,7 +98,7 @@ class PlaylistController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:150']]);
         $playlist->update($data);
 
-        return back()->with('success', 'تم تحديث اسم القائمة.');
+        return back()->with('success', __('Playlist renamed.'));
     }
 
     public function destroy(Request $request, Playlist $playlist): RedirectResponse
@@ -125,7 +125,7 @@ class PlaylistController extends Controller
 
         $this->addFileToPlaylist($playlist, $file);
 
-        return back()->with('success', 'تمت إضافة الملف إلى قائمة التشغيل.');
+        return back()->with('success', __('File added to the playlist.'));
     }
 
     public function removeItem(Request $request, Playlist $playlist, PlaylistItem $item): RedirectResponse
@@ -156,7 +156,7 @@ class PlaylistController extends Controller
             PlaylistItem::where('id', $itemId)->update(['order' => $index]);
         }
 
-        return back()->with('success', 'تم إعادة ترتيب القائمة.');
+        return back()->with('success', __('Playlist reordered.'));
     }
 
     private function addFileToPlaylist(Playlist $playlist, File $file): void

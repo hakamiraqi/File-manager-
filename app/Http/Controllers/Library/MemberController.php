@@ -33,7 +33,7 @@ class MemberController extends Controller
         $data = $this->validated($request);
         LibraryMember::create([...$data, 'card_number' => $data['card_number'] ?: LibraryMember::newCardPlaceholder()]);
 
-        return back()->with('success', 'تمت إضافة القارئ.');
+        return back()->with('success', __('Reader added.'));
     }
 
     public function update(Request $request, LibraryMember $member): RedirectResponse
@@ -41,15 +41,15 @@ class MemberController extends Controller
         $data = $this->validated($request, $member);
         $member->update([...$data, 'card_number' => $data['card_number'] ?: $member->card_number]);
 
-        return back()->with('success', 'تم حفظ القارئ.');
+        return back()->with('success', __('Reader saved.'));
     }
 
     public function destroy(LibraryMember $member): RedirectResponse
     {
-        abort_if($member->activeLoans()->exists(), 422, 'على القارئ كتب غير مُرجعة.');
+        abort_if($member->activeLoans()->exists(), 422, __('The reader has books not returned yet.'));
         $member->delete();
 
-        return back()->with('success', 'تم حذف القارئ.');
+        return back()->with('success', __('Reader deleted.'));
     }
 
     /** Readers from Excel/CSV: الاسم، رقم البطاقة، النوع (طالب/تدريسي/موظف)، المرحلة، الهاتف، البريد. */
@@ -69,7 +69,7 @@ class MemberController extends Controller
             'email' => $col(['email', 'البريد']),
         ];
         if ($map['name'] === false) {
-            return back()->withErrors(['file' => 'لم أجد عمود «الاسم» في الصف الأول.']);
+            return back()->withErrors(['file' => __('No «name» column was found in the first row.')]);
         }
 
         $types = ['طالب' => 'student', 'تدريسي' => 'teacher', 'موظف' => 'staff', 'student' => 'student', 'teacher' => 'teacher', 'staff' => 'staff'];
@@ -90,7 +90,7 @@ class MemberController extends Controller
             $added++;
         }
 
-        return back()->with('success', "تمت إضافة {$added} قارئاً.");
+        return back()->with('success', __(':added readers added.', ['added' => $added]));
     }
 
     /** Printable reader cards (name + card barcode). */

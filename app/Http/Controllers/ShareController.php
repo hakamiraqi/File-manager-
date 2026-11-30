@@ -65,7 +65,7 @@ class ShareController extends Controller
         $usePretty = \App\Models\Setting::get('enable_pretty_links', false);
 
         return back()
-            ->with('success', 'تم إنشاء رابط المشاركة.')
+            ->with('success', __('Share link created.'))
             ->with('shareUrl', $usePretty
                 ? route('share.public.short', $share->short_code)
                 : route('share.public.show', $share->token))
@@ -97,7 +97,7 @@ class ShareController extends Controller
 
         $share->fill($request->only(['expires_at', 'max_downloads', 'one_time_download', 'allow_download']))->save();
 
-        return back()->with('success', 'تم تحديث إعدادات المشاركة.');
+        return back()->with('success', __('Share settings updated.'));
     }
 
     public function destroy(Request $request, Share $share): RedirectResponse

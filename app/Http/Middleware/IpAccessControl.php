@@ -32,7 +32,7 @@ class IpAccessControl
                 return redirect()->away($redirect);
             }
 
-            abort(403, 'تم رفض الوصول من عنوان IP الخاص بك.');
+            abort(403, __('Access from your IP address is denied.'));
         }
 
         return $next($request);

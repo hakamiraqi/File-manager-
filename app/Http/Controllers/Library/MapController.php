@@ -111,10 +111,10 @@ class MapController extends Controller
 
         if (strtolower($file->getClientOriginalExtension()) === 'pdf' || $file->getMimeType() === 'application/pdf') {
             $bin = app(OcrEngine::class)->pdftoppm();
-            abort_if($bin === null, 422, 'تحويل PDF غير متوفر على هذا الخادم. ارفع صورة (JPG أو PNG) للمخطط.');
+            abort_if($bin === null, 422, __('PDF conversion is not available on this server. Upload an image (JPG or PNG) of the plan.'));
             $tmp = sys_get_temp_dir().'/plan-'.Str::random(8);
             $r = Process::timeout(60)->run([$bin, '-png', '-r', '150', '-f', '1', '-l', '1', '-scale-to', '3000', '-singlefile', $file->getRealPath(), $tmp]);
-            abort_unless($r->successful() && is_file($tmp.'.png'), 422, 'تعذّرت قراءة ملف PDF.');
+            abort_unless($r->successful() && is_file($tmp.'.png'), 422, __('The PDF file could not be read.'));
             $path = $name.'.png';
             $disk->put($path, file_get_contents($tmp.'.png'));
             @unlink($tmp.'.png');
@@ -124,7 +124,7 @@ class MapController extends Controller
         [$w, $h] = @getimagesize($disk->path($path)) ?: [0, 0];
         if (! $w || ! $h) {
             $disk->delete($path);
-            abort(422, 'الملف ليس صورة صالحة.');
+            abort(422, __('The file is not a valid image.'));
         }
 
         return response()->json(['path' => $path, 'url' => $disk->url($path), 'aspect' => round($h / $w, 5)]);
@@ -195,9 +195,9 @@ class MapController extends Controller
             'shelves.*.points.*.*' => ['numeric', 'min:-200', 'max:200'],
             'shelves.*.height' => ['nullable', 'numeric', 'min:0.1', 'max:6'],
         ], [
-            'shelves.*.code.distinct' => 'رمز الرف مكرر: كل رف يحتاج رمزاً مختلفاً.',
-            'shelves.*.points.required_if' => 'ارسم الشكل: 3 نقاط على الأقل.',
-            'shelves.*.points.min' => 'ارسم الشكل: 3 نقاط على الأقل.',
+            'shelves.*.code.distinct' => __('Duplicate shelf code: every shelf needs its own code.'),
+            'shelves.*.points.required_if' => __('Draw the shape: at least 3 points.'),
+            'shelves.*.points.min' => __('Draw the shape: at least 3 points.'),
         ]);
 
         DB::transaction(function () use ($data) {
@@ -219,7 +219,7 @@ class MapController extends Controller
             LibraryShelf::whereNotIn('id', $keep)->delete();
         });
 
-        return back()->with('success', 'تم حفظ خريطة المكتبة.');
+        return back()->with('success', __('Library map saved.'));
     }
 
     private function bookPayload(Book $book): array

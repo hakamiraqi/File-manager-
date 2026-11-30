@@ -177,30 +177,30 @@ class DatabaseBackupService
 
     /** Names shown when choosing what to take from a backup (2026-10-20). */
     public const SECTION_LABELS = [
-        'users' => 'المستخدمون',
-        'settings' => 'إعدادات النظام',
-        'role_permissions' => 'صلاحيات الأدوار',
-        'folders' => 'المجلدات والرسائل الجامعية',
-        'files' => 'الملفات',
-        'folder_user' => 'المجلدات المخصصة للمستخدمين',
-        'shares' => 'روابط المشاركة',
-        'activity_logs' => 'سجل النشاط',
-        'playlists' => 'قوائم التشغيل',
-        'playlist_items' => 'عناصر قوائم التشغيل',
-        'subtitles' => 'الترجمات',
-        'video_questions' => 'أسئلة الفيديو',
-        'video_comments' => 'تعليقات الفيديو',
-        'library_sections' => 'المكتبة: الأقسام والرفوف',
-        'books' => 'المكتبة: الكتب',
-        'book_copies' => 'المكتبة: النسخ',
-        'library_members' => 'المكتبة: القرّاء',
-        'library_loans' => 'المكتبة: الإعارات',
-        'library_holds' => 'المكتبة: الحجوزات',
-        'library_holidays' => 'المكتبة: العطل',
-        'library_notices' => 'المكتبة: التذكيرات المرسلة',
-        'share_emails' => 'رسائل المشاركة',
-        'ip_rules' => 'قواعد عناوين IP',
-        'translation_overrides' => 'تعديلات الترجمة',
+        'users' => 'Users',
+        'settings' => 'System settings',
+        'role_permissions' => 'Role permissions',
+        'folders' => 'Folders and theses',
+        'files' => 'Files',
+        'folder_user' => 'Folders assigned to users',
+        'shares' => 'Share links',
+        'activity_logs' => 'Activity log',
+        'playlists' => 'Playlists',
+        'playlist_items' => 'Playlist items',
+        'subtitles' => 'Subtitles',
+        'video_questions' => 'Video questions',
+        'video_comments' => 'Video comments',
+        'library_sections' => 'Library: sections and shelves',
+        'books' => 'Library: books',
+        'book_copies' => 'Library: copies',
+        'library_members' => 'Library: readers',
+        'library_loans' => 'Library: loans',
+        'library_holds' => 'Library: holds',
+        'library_holidays' => 'Library: holidays',
+        'library_notices' => 'Library: reminders sent',
+        'share_emails' => 'Share emails',
+        'ip_rules' => 'IP rules',
+        'translation_overrides' => 'Translation changes',
     ];
 
     /**
@@ -231,7 +231,7 @@ class DatabaseBackupService
         $out = [];
         foreach ($tables as $table => $rows) {
             if (! in_array($table, self::NOT_MERGED, true)) {
-                $out[] = ['table' => $table, 'label' => self::SECTION_LABELS[$table] ?? $table, 'rows' => $rows];
+                $out[] = ['table' => $table, 'label' => __(self::SECTION_LABELS[$table] ?? $table), 'rows' => $rows];
             }
         }
 

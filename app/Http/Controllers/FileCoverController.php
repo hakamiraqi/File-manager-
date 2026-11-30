@@ -26,7 +26,7 @@ class FileCoverController extends Controller
         try {
             $results = $finder->search(mb_substr($q, 0, 200), 12);
         } catch (Throwable $e) {
-            return response()->json(['message' => CoverFinder::offline($e) ? 'لا يوجد اتصال بالإنترنت؛ يمكنك رفع صورة أو اختيار صفحة من الملف.' : 'تعذّر البحث الآن.'], 422);
+            return response()->json(['message' => CoverFinder::offline($e) ? __('No internet connection; you can upload an image or pick a page of the file.') : __('The search failed just now.')], 422);
         }
 
         return response()->json(['query' => $q, 'isbns' => $isbns, 'results' => $results]);
@@ -46,24 +46,24 @@ class FileCoverController extends Controller
         $source = 'upload';
         try {
             if (! empty($d['url'])) {
-                abort_unless(CoverFinder::allowedUrl($d['url']), 422, 'رابط غير مسموح.');
+                abort_unless(CoverFinder::allowedUrl($d['url']), 422, __('This link is not allowed.'));
                 $jpeg = $finder->download($d['url']);
                 $source = $d['source'] ?? 'openlibrary';
             } elseif ($request->hasFile('image')) {
                 $jpeg = CoverFinder::toJpeg((string) file_get_contents($request->file('image')->getRealPath()));
             } elseif (! empty($d['page'])) {
-                abort_unless(PdfTools::kindOf($file) === 'pdf' && $pdf->pdftoppm(), 422, 'هذا الخيار لملفات PDF فقط.');
+                abort_unless(PdfTools::kindOf($file) === 'pdf' && $pdf->pdftoppm(), 422, __('This option is for PDF files only.'));
                 $jpeg = $this->page($file, $pdf, (int) $d['page']);
                 $source = 'page';
             }
         } catch (Throwable $e) {
             if (CoverFinder::offline($e)) {
-                return response()->json(['message' => 'لا يوجد اتصال بالإنترنت.'], 422);
+                return response()->json(['message' => __('No internet connection.')], 422);
             }
             throw $e;
         }
         if (! $jpeg) {
-            return response()->json(['message' => 'تعذّر استعمال هذه الصورة غلافاً.'], 422);
+            return response()->json(['message' => __('This image could not be used as a cover.')], 422);
         }
         CoverStore::apply($file, $jpeg, $source, 'manual', $d['isbn'] ?? null);
 

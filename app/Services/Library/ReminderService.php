@@ -36,11 +36,11 @@ class ReminderService
             }
 
             if ($before > 0 && $daysLeft === $before) {
-                $this->notifier->notify($loan->member, 'due_soon', 'تذكير بموعد إرجاع كتاب',
-                    "موعد إرجاع كتاب \"{$title}\" بعد {$before} أيام ({$date}). يمكنك تجديده من صفحة «استعاراتي» إن لم يكن محجوزاً.");
+                $this->notifier->notify($loan->member, 'due_soon', __('Book due date reminder'),
+                    __('":title" is due in :before days (:date). You can renew it from «My loans» if nobody has held it.', ['title' => $title, 'before' => $before, 'date' => $date]));
                 $sent['before']++;
             } elseif ($daysLeft === 0) {
-                $this->notifier->notify($loan->member, 'due_today', 'اليوم موعد إرجاع كتاب', "اليوم آخر موعد لإرجاع كتاب \"{$title}\".");
+                $this->notifier->notify($loan->member, 'due_today', __('A book is due today'), __('Today is the last day to return ":title".', ['title' => $title]));
                 $sent['today']++;
             } elseif ($daysLeft < 0) {
                 $lastLate = $loan->last_reminder_at && $loan->last_reminder_at->gt($loan->due_at) ? $loan->last_reminder_at : null;
@@ -48,9 +48,9 @@ class ReminderService
                     return;
                 }
                 $fine = $loan->currentFine();
-                $this->notifier->notify($loan->member, 'overdue', 'كتاب متأخر عن موعد الإرجاع',
-                    "كتاب \"{$title}\" متأخر {$loan->days_overdue} يوم (كان موعده {$date})."
-                    .($fine ? ' الغرامة حتى الآن: '.number_format($fine).' د.ع.' : '').' الرجاء إرجاعه للمكتبة.');
+                $this->notifier->notify($loan->member, 'overdue', __('A book is overdue'),
+                    __('":title" is :days days overdue (it was due :date).', ['title' => $title, 'days' => $loan->days_overdue, 'date' => $date])
+                    .($fine ? ' '.__('Fine so far: :amount.', ['amount' => \App\Support\Money::format($fine)]) : '').' '.__('Please return it to the library.'));
                 $sent['late']++;
             } else {
                 return;
@@ -62,8 +62,10 @@ class ReminderService
         $overdue = Loan::overdue()->count();
         $ready = Hold::where('status', Hold::READY)->count();
         if ($overdue || $ready) {
-            $this->notifier->staff('ملخص المكتبة اليومي',
-                "الكتب المتأخرة: {$overdue}\nالكتب المحجوزة الجاهزة للاستلام: {$ready}\nالتفاصيل في صفحة «الاستعارات».");
+            $this->notifier->staff(__('Daily library summary'),
+                __('Overdue books: :overdue
+Held books ready to collect: :ready
+Details on the «Loans» page.', ['overdue' => $overdue, 'ready' => $ready]));
         }
 
         return $sent;

@@ -102,7 +102,7 @@ class VideoQuestionController extends Controller
 
         ActivityLog::record('video_question.created', __('Added an interactive question to video ":name"', ['name' => $file->name]), $file);
 
-        return back()->with('success', 'تمت إضافة السؤال.');
+        return back()->with('success', __('Question added.'));
     }
 
     /**
@@ -182,9 +182,9 @@ class VideoQuestionController extends Controller
 
         ActivityLog::record('video_question.imported', __('Imported :created interactive questions to video ":name"', ['created' => $created, 'name' => $file->name]), $file);
 
-        $message = "تم استيراد {$created} سؤالاً بنجاح.";
+        $message = __('Imported :created questions.', ['created' => $created]);
         if (! empty($errors)) {
-            $message .= ' تم تجاوز '.count($errors).' سطر بسبب أخطاء: '.implode(' | ', array_slice($errors, 0, 5));
+            $message .= ' '.__(':n lines were skipped because of errors: :errors', ['n' => count($errors), 'errors' => implode(' | ', array_slice($errors, 0, 5))]);
         }
 
         return back()->with('success', $message);
@@ -317,7 +317,7 @@ class VideoQuestionController extends Controller
 
         ActivityLog::record('video_question.updated', __('Updated an interactive question in video ":name"', ['name' => $file->name]), $file);
 
-        return back()->with('success', 'تم تحديث السؤال.');
+        return back()->with('success', __('Question updated.'));
     }
 
     public function destroy(Request $request, VideoQuestion $question): RedirectResponse

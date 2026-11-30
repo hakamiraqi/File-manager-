@@ -6,6 +6,9 @@ return [
     // day-based reports and dates written into messages use it.
     'timezone' => env('MASMARI_TIMEZONE', 'Asia/Baghdad'),
 
+    // Currency of library fines (ISO code, translated to a local symbol).
+    'currency' => env('MASMARI_CURRENCY', 'IQD'),
+
     // Storage disk used to physically store uploaded files.
     'disk' => env('FILENEST_DISK', 'filemanager'),
 

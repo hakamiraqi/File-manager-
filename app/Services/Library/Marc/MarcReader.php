@@ -24,7 +24,7 @@ class MarcReader
     {
         $fh = fopen($path, 'rb');
         if (! $fh) {
-            throw new RuntimeException('تعذّر فتح الملف.');
+            throw new RuntimeException(__('The file could not be opened.'));
         }
         $head = (string) fread($fh, 512);
         fclose($fh);
@@ -63,7 +63,7 @@ class MarcReader
         $leader = substr($raw, 0, 24);
         $base = (int) substr($leader, 12, 5);
         if ($base < 25 || $base > strlen($raw)) {
-            throw new RuntimeException('سجل MARC تالف (عنوان البيانات غير صحيح).');
+            throw new RuntimeException(__('Damaged MARC record (wrong data address).'));
         }
         $directory = substr($raw, 24, $base - 25);
         $record = new MarcRecord(self::text($leader));
@@ -114,7 +114,7 @@ class MarcReader
     {
         $xml = new XMLReader;
         if (! $xml->open($path, null, LIBXML_NONET | LIBXML_COMPACT)) {
-            throw new RuntimeException('ملف MARCXML غير صالح.');
+            throw new RuntimeException(__('Invalid MARCXML file.'));
         }
         while (@$xml->read()) {
             if ($xml->nodeType === XMLReader::ELEMENT && $xml->localName === 'record') {

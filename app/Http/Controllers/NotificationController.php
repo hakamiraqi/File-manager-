@@ -71,7 +71,7 @@ class NotificationController extends Controller
     {
         UserNotification::where('user_id', $request->user()->id)->whereNull('read_at')->update(['read_at' => now()]);
 
-        return $request->wantsJson() ? response()->json(['ok' => true]) : back()->with('success', 'تم تحديد كل الإشعارات كمقروءة.');
+        return $request->wantsJson() ? response()->json(['ok' => true]) : back()->with('success', __('All notifications marked as read.'));
     }
 
     public function destroy(Request $request, UserNotification $notification): RedirectResponse

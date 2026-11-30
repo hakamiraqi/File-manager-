@@ -50,7 +50,7 @@ class GuestBrowseController extends Controller
                     'degree' => $f->degree, 'year' => $f->publication_year, 'department' => $f->department,
                 ]) : [],
             'publicFolders' => PublicSite::files() ? Folder::where('is_public', true)->whereNull('deleted_at')->orderBy('name')->limit(8)->get(['id', 'name']) : [],
-            'degreeLabels' => ThesisCatalog::DEGREE_LABELS,
+            'degreeLabels' => ThesisCatalog::degreeLabels(),
         ]);
     }
 

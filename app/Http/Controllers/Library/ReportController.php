@@ -68,13 +68,13 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($loans, $paths, $date) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['الكتاب', 'المؤلف', 'القسم', 'الباركود', 'القارئ', 'رقم البطاقة', 'تاريخ الإعارة', 'موعد الإرجاع', 'تاريخ الإرجاع', 'التجديدات', 'الغرامة', 'حالة الغرامة']);
+            fputcsv($out, array_map(fn ($h) => __($h), ['Book', 'Author', 'Section', 'Barcode', 'Reader', 'Card number', 'Loan date', 'Due date', 'Return date', 'Renewals', 'Fine', 'Fine status']));
             foreach ($loans as $l) {
                 fputcsv($out, [
                     $l->copy?->book?->title, $l->copy?->book?->authors, $paths[$l->copy?->book?->section_id] ?? '',
                     $l->copy?->barcode, $l->member?->name, $l->member?->card_number,
                     $date($l->issued_at), $date($l->due_at), $date($l->returned_at), $l->renewals, $l->fine_amount,
-                    $l->fine_amount ? ($l->fine_waived ? 'معفاة' : ($l->fine_paid_at ? 'مدفوعة' : 'غير مدفوعة')) : '',
+                    $l->fine_amount ? ($l->fine_waived ? __('Waived') : ($l->fine_paid_at ? __('Paid') : __('Unpaid'))) : '',
                 ]);
             }
             fclose($out);
@@ -132,7 +132,7 @@ class ReportController extends Controller
         };
 
         return $loans->groupBy(fn ($l) => $root($l->copy?->book?->section_id) ?: 0)
-            ->map(fn ($g, $id) => ['name' => $id ? $names[$id] : 'بدون قسم', 'count' => $g->count()])
+            ->map(fn ($g, $id) => ['name' => $id ? $names[$id] : __('No section'), 'count' => $g->count()])
             ->sortByDesc('count')->values()->all();
     }
 }

@@ -32,7 +32,7 @@ class FileUploadController extends Controller
     public function init(Request $request, ExtensionFilter $extensionFilter): JsonResponse
     {
         if (! $request->user()->canPerform('upload')) {
-            throw new AuthorizationException('لا تملك صلاحية رفع الملفات.');
+            throw new AuthorizationException(__('You do not have permission to upload files.'));
         }
 
         $data = $request->validate([
@@ -45,12 +45,12 @@ class FileUploadController extends Controller
         $extension = strtolower(pathinfo($data['name'], PATHINFO_EXTENSION));
 
         if (in_array($extension, config('filenest.forbidden_extensions'), true) || ! $extensionFilter->isAllowed($extension)) {
-            throw ValidationException::withMessages(['name' => 'نوع هذا الملف غير مسموح به.']);
+            throw ValidationException::withMessages(['name' => __('This file type is not allowed.')]);
         }
 
         $maxUploadBytes = config('filenest.max_upload_mb') * 1024 * 1024;
         if ($data['size'] > $maxUploadBytes) {
-            throw ValidationException::withMessages(['size' => 'حجم الملف يتجاوز الحد الأقصى المسموح به.']);
+            throw ValidationException::withMessages(['size' => __('The file is larger than allowed.')]);
         }
 
         if ($data['folder_id'] ?? null) {
@@ -151,7 +151,7 @@ class FileUploadController extends Controller
             ->firstOrFail();
 
         if (! $session->isComplete()) {
-            throw ValidationException::withMessages(['identifier' => 'لم يتم استلام جميع أجزاء الملف بعد.']);
+            throw ValidationException::withMessages(['identifier' => __('Not all parts of the file have arrived yet.')]);
         }
 
         $user = $request->user();
@@ -170,7 +170,7 @@ class FileUploadController extends Controller
             if (! is_file($chunkPath)) {
                 fclose($out);
                 @unlink($destination);
-                throw ValidationException::withMessages(['identifier' => 'جزء مفقود من الملف، الرجاء إعادة الرفع.']);
+                throw ValidationException::withMessages(['identifier' => __('A part of the file is missing; please upload it again.')]);
             }
             fwrite($out, file_get_contents($chunkPath));
         }
@@ -189,7 +189,7 @@ class FileUploadController extends Controller
                 @unlink($destination);
                 $this->cleanupSession($session);
 
-                ActivityLog::record('file.extracted', "رفع واستخراج الملف المضغوط \"{$session->original_name}\"", $result['folder']);
+                ActivityLog::record('file.extracted', __('Uploaded and extracted zip file ":original_name"', ['original_name' => $session->original_name]), $result['folder']);
                 $notifier->uploadOccurred($user, $result['folder']->name);
 
                 return response()->json(['file' => null, 'extracted' => $this->summary($result)]);
@@ -221,7 +221,7 @@ class FileUploadController extends Controller
 
         $this->cleanupSession($session);
 
-        ActivityLog::record('file.uploaded', "رفع الملف \"{$file->name}\"", $file);
+        ActivityLog::record('file.uploaded', __('Uploaded file ":name"', ['name' => $file->name]), $file);
         $notifier->uploadOccurred($user, $file->name);
         ExtractFileText::dispatch($file->id);
         GenerateThumbnail::dispatch($file->id);

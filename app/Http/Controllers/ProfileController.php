@@ -63,7 +63,7 @@ class ProfileController extends Controller
     {
         $this->saveAvatar($request);
 
-        return back()->with('success', 'تم تحديث الصورة الشخصية.');
+        return back()->with('success', __('Profile picture updated.'));
     }
 
     /** Checks and stores the uploaded picture; the mobile API uses it too. */
@@ -95,7 +95,7 @@ class ProfileController extends Controller
     {
         $this->removeAvatar($request);
 
-        return back()->with('success', 'تم حذف الصورة الشخصية.');
+        return back()->with('success', __('Profile picture deleted.'));
     }
 
     public function removeAvatar(Request $request): void
@@ -144,7 +144,7 @@ class ProfileController extends Controller
 
         $request->user()->update($data);
 
-        return back()->with('success', 'تم حفظ التفضيلات.');
+        return back()->with('success', __('Preferences saved.'));
     }
 
     /**

@@ -31,15 +31,15 @@ class LoanService
             $copy = BookCopy::lockForUpdate()->with('book')->findOrFail($copy->id);
             $rules = $this->rules->for($member->type);
 
-            $this->fail(! $member->active, 'حساب القارئ موقوف.');
-            $this->fail($copy->book?->reference_only, 'هذا الكتاب للقراءة داخل المكتبة فقط.');
-            $this->fail($copy->status === BookCopy::LOANED, 'هذه النسخة مُعارة حالياً.');
-            $this->fail(in_array($copy->status, [BookCopy::DAMAGED, BookCopy::LOST], true), 'هذه النسخة تالفة أو مفقودة.');
-            $this->fail($copy->status === BookCopy::ON_HOLD && ! $this->holdIsFor($copy, $member), 'هذه النسخة محجوزة لقارئ آخر.');
-            $this->fail($member->activeLoans()->count() >= $rules['max_loans'], "وصل القارئ للحد الأقصى ({$rules['max_loans']} كتب).");
-            $this->fail($member->activeLoans()->where('due_at', '<', now()->startOfDay())->exists(), 'على القارئ كتب متأخرة، يجب إرجاعها أولاً.');
+            $this->fail(! $member->active, __('The reader account is suspended.'));
+            $this->fail($copy->book?->reference_only, __('This book is for reading inside the library only.'));
+            $this->fail($copy->status === BookCopy::LOANED, __('This copy is on loan.'));
+            $this->fail(in_array($copy->status, [BookCopy::DAMAGED, BookCopy::LOST], true), __('This copy is damaged or lost.'));
+            $this->fail($copy->status === BookCopy::ON_HOLD && ! $this->holdIsFor($copy, $member), __('This copy is on hold for another reader.'));
+            $this->fail($member->activeLoans()->count() >= $rules['max_loans'], __('The reader reached the limit (:max_loans books).', ['max_loans' => $rules['max_loans']]));
+            $this->fail($member->activeLoans()->where('due_at', '<', now()->startOfDay())->exists(), __('The reader has overdue books that must be returned first.'));
             $fines = $member->finesDue();
-            $this->fail($fines > 0, 'على القارئ غرامة غير مدفوعة: '.number_format($fines).' د.ع');
+            $this->fail($fines > 0, __('The reader has an unpaid fine: :amount', ['amount' => \App\Support\Money::format($fines)]));
 
             $loan = Loan::create([
                 'copy_id' => $copy->id,
@@ -57,8 +57,8 @@ class LoanService
     protected function issueInKoha(LibraryMember $member, BookCopy $copy, User $by): Loan
     {
         $copy = BookCopy::with('book')->findOrFail($copy->id);
-        $this->fail(! $member->active, 'حساب القارئ موقوف.');
-        $this->fail($copy->status === BookCopy::LOANED, 'هذه النسخة مُعارة حالياً.');
+        $this->fail(! $member->active, __('The reader account is suspended.'));
+        $this->fail($copy->status === BookCopy::LOANED, __('This copy is on loan.'));
         $checkout = app(KohaBridge::class)->checkout($member, $copy);
 
         return DB::transaction(function () use ($checkout, $member, $copy, $by) {
@@ -80,9 +80,9 @@ class LoanService
         $copy->update(['status' => BookCopy::LOANED]);
         $this->afterIssue($copy, $member);
 
-        ActivityLog::record('library.loan', "أعار \"{$copy->book?->title}\" ({$copy->barcode}) إلى {$member->name}");
-        Notify::to($member->user, 'library', 'loan_issued', "استعرت «{$copy->book?->title}»",
-            'موعد الإرجاع: '.$loan->due_at->timezone(\App\Support\LocalTime::zone())->format('Y-m-d'), route('library.my-loans', [], false));
+        ActivityLog::record('library.loan', __('Lent ":title" (:barcode) to :name', ['title' => $copy->book?->title, 'barcode' => $copy->barcode, 'name' => $member->name]));
+        Notify::to($member->user, 'library', 'loan_issued', __('You borrowed «:title»', ['title' => $copy->book?->title]),
+            __('Due date: :date', ['date' => $loan->due_at->timezone(\App\Support\LocalTime::zone())->format('Y-m-d')]), route('library.my-loans', [], false));
 
         return $loan->load('copy.book', 'member');
     }
@@ -91,13 +91,13 @@ class LoanService
     {
         $koha = KohaSettings::enabled();
         if ($koha) {
-            $this->fail(! Loan::where('copy_id', $copy->id)->whereNull('returned_at')->exists(), 'هذه النسخة ليست مُعارة.');
+            $this->fail(! Loan::where('copy_id', $copy->id)->whereNull('returned_at')->exists(), __('This copy is not on loan.'));
             app(KohaBridge::class)->checkin($copy); // Koha works out the fine and any hold waiting for it
         }
 
         $loan = DB::transaction(function () use ($copy, $by, $condition, $koha) {
             $loan = Loan::where('copy_id', $copy->id)->whereNull('returned_at')->lockForUpdate()->first();
-            $this->fail(! $loan, 'هذه النسخة ليست مُعارة.');
+            $this->fail(! $loan, __('This copy is not on loan.'));
 
             $loan->load('member');
             $now = now();
@@ -114,9 +114,9 @@ class LoanService
             $status = $condition === 'damaged' ? BookCopy::DAMAGED : ($koha ? BookCopy::AVAILABLE : $this->statusAfterReturn($copy));
             $copy->update(['status' => $status, 'condition' => $condition === 'damaged' ? 'damaged' : $copy->condition]);
 
-            ActivityLog::record('library.return', "استلم \"{$copy->book?->title}\" ({$copy->barcode}) من {$loan->member->name}");
-            Notify::to($loan->member->user, 'library', $fine > 0 ? 'returned_fine' : 'returned', "تم استلام «{$copy->book?->title}»",
-                $fine > 0 ? 'عليك غرامة تأخير: '.number_format($fine).' د.ع' : 'شكراً لإرجاع الكتاب في موعده.', route('library.my-loans', [], false));
+            ActivityLog::record('library.return', __('Received ":title" (:barcode) from :name', ['title' => $copy->book?->title, 'barcode' => $copy->barcode, 'name' => $loan->member->name]));
+            Notify::to($loan->member->user, 'library', $fine > 0 ? 'returned_fine' : 'returned', __('«:title» received', ['title' => $copy->book?->title]),
+                $fine > 0 ? __('You have a late fine: :amount', ['amount' => \App\Support\Money::format($fine)]) : __('Thank you for returning the book on time.'), route('library.my-loans', [], false));
 
             return $loan->fresh(['copy.book', 'member']);
         });
@@ -131,7 +131,7 @@ class LoanService
     {
         $loan->load('member', 'copy');
         if (KohaSettings::enabled() && $loan->koha_checkout_id) {
-            $this->fail($loan->returned_at !== null, 'الكتاب أُرجع بالفعل.');
+            $this->fail($loan->returned_at !== null, __('The book was already returned.'));
             $checkout = app(KohaBridge::class)->renew($loan);
             $loan->update([
                 'due_at' => isset($checkout['due_date']) ? KohaClient::date($checkout['due_date']) : $loan->due_at,
@@ -143,10 +143,10 @@ class LoanService
         }
         $rules = $this->rules->for($loan->member->type);
 
-        $this->fail($loan->returned_at !== null, 'الكتاب أُرجع بالفعل.');
-        $this->fail($loan->is_overdue, 'لا يمكن تجديد كتاب متأخر، يجب إرجاعه.');
-        $this->fail($loan->renewals >= $rules['renewals'], 'وصلت للحد الأقصى لمرات التجديد.');
-        $this->fail($this->hasWaitingHolds($loan->copy), 'هذا الكتاب محجوز لقارئ آخر، لا يمكن تجديده.');
+        $this->fail($loan->returned_at !== null, __('The book was already returned.'));
+        $this->fail($loan->is_overdue, __('An overdue book cannot be renewed; it must be returned.'));
+        $this->fail($loan->renewals >= $rules['renewals'], __('The renewal limit is reached.'));
+        $this->fail($this->hasWaitingHolds($loan->copy), __('This book is on hold for another reader and cannot be renewed.'));
 
         $loan->update([
             'due_at' => $this->rules->dueDate($loan->member->type, $loan->due_at->copy()->startOfDay()),
@@ -159,9 +159,9 @@ class LoanService
 
     private function afterRenew(Loan $loan): Loan
     {
-        ActivityLog::record('library.renew', "جدّد إعارة {$loan->copy->barcode} لـ {$loan->member->name}");
-        Notify::to($loan->member->user, 'library', 'renewed', 'تم تجديد إعارة كتاب',
-            'موعد الإرجاع الجديد: '.$loan->due_at->timezone(\App\Support\LocalTime::zone())->format('Y-m-d'), route('library.my-loans', [], false));
+        ActivityLog::record('library.renew', __('Renewed loan of :barcode for :name', ['barcode' => $loan->copy->barcode, 'name' => $loan->member->name]));
+        Notify::to($loan->member->user, 'library', 'renewed', __('A loan was renewed'),
+            __('New due date: :date', ['date' => $loan->due_at->timezone(\App\Support\LocalTime::zone())->format('Y-m-d')]), route('library.my-loans', [], false));
 
         return $loan;
     }

@@ -11,7 +11,7 @@ class StorageQuotaService
     {
         if ($user->storage_used_bytes + $additionalBytes > $user->quotaBytes()) {
             throw ValidationException::withMessages([
-                'file' => 'لا توجد مساحة تخزين كافية لإتمام هذا الرفع. الرجاء تحرير مساحة أو التواصل مع الإدارة.',
+                'file' => __('There is not enough storage space for this upload. Please free some space or contact the administration.'),
             ]);
         }
     }

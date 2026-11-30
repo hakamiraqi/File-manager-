@@ -28,11 +28,11 @@ class FileController extends Controller
         $isRename = isset($data['name']) && $data['name'] !== $file->name;
 
         if ($isMove && ! $request->user()->canPerform('move')) {
-            throw new AuthorizationException('لا تملك صلاحية نقل الملفات.');
+            throw new AuthorizationException(__('You do not have permission to move files.'));
         }
 
         if ($isRename && ! $request->user()->canPerform('rename')) {
-            throw new AuthorizationException('لا تملك صلاحية إعادة تسمية الملفات.');
+            throw new AuthorizationException(__('You do not have permission to rename files.'));
         }
 
         if (array_key_exists('folder_id', $data) && $data['folder_id']) {
@@ -50,9 +50,9 @@ class FileController extends Controller
 
         $file->update($data);
 
-        ActivityLog::record('file.updated', "حدّث الملف \"{$file->name}\"", $file);
+        ActivityLog::record('file.updated', __('Updated file ":name"', ['name' => $file->name]), $file);
 
-        return back()->with('success', 'تم تحديث الملف.');
+        return back()->with('success', __('File updated.'));
     }
 
     public function copy(Request $request, File $file): RedirectResponse
@@ -60,7 +60,7 @@ class FileController extends Controller
         $this->authorize('view', $file);
 
         if (! $request->user()->canPerform('copy')) {
-            throw new AuthorizationException('لا تملك صلاحية نسخ الملفات.');
+            throw new AuthorizationException(__('You do not have permission to copy files.'));
         }
 
         $data = $request->validate([
@@ -111,9 +111,9 @@ class FileController extends Controller
 
         app(\App\Services\StorageQuotaService::class)->increment($user, $file->size);
 
-        ActivityLog::record('file.copied', "نسخ الملف \"{$file->name}\"", $copy);
+        ActivityLog::record('file.copied', __('Copied file ":name"', ['name' => $file->name]), $copy);
 
-        return back()->with('success', 'تم نسخ الملف.');
+        return back()->with('success', __('File copied.'));
     }
 
     public function destroy(Request $request, File $file): RedirectResponse
@@ -121,14 +121,14 @@ class FileController extends Controller
         $this->authorize('delete', $file);
 
         if (! $request->user()->canPerform('delete')) {
-            throw new AuthorizationException('لا تملك صلاحية حذف الملفات.');
+            throw new AuthorizationException(__('You do not have permission to delete files.'));
         }
 
         $file->delete();
 
-        ActivityLog::record('file.trashed', "نقل الملف \"{$file->name}\" إلى سلة المحذوفات", $file);
+        ActivityLog::record('file.trashed', __('Moved file ":name" to the trash', ['name' => $file->name]), $file);
 
-        return back()->with('success', 'تم نقل الملف إلى سلة المحذوفات.');
+        return back()->with('success', __('File moved to the trash.'));
     }
 
     public function download(Request $request, File $file): BinaryFileResponse
@@ -136,10 +136,10 @@ class FileController extends Controller
         $this->authorize('view', $file);
 
         if (! $request->user()->canPerform('download')) {
-            throw new AuthorizationException('لا تملك صلاحية تحميل الملفات.');
+            throw new AuthorizationException(__('You do not have permission to download files.'));
         }
 
-        ActivityLog::record('file.downloaded', "حمّل الملف \"{$file->name}\"", $file);
+        ActivityLog::record('file.downloaded', __('Downloaded file ":name"', ['name' => $file->name]), $file);
         app(\App\Services\NotificationDispatcher::class)->downloadOccurred($file->user, $file->name);
 
         // A scanned PDF that was recognised comes with its text layer (searchable, copyable).
@@ -200,7 +200,7 @@ class FileController extends Controller
                     foreach (glob(storage_path('app/previews/'.$file->id.'-*.pdf')) ?: [] as $old) {
                         @unlink($old);
                     }
-                    abort_unless($office->toPdf($source, $cached, (string) $file->extension), 422, 'تعذّر تحويل المستند للمعاينة.');
+                    abort_unless($office->toPdf($source, $cached, (string) $file->extension), 422, __('The document could not be converted for preview.'));
                 }
             });
         }
@@ -266,7 +266,7 @@ class FileController extends Controller
     public function downloadZip(Request $request, ZipDownloadBuilder $builder): BinaryFileResponse
     {
         if (! $request->user()->canPerform('download')) {
-            throw new AuthorizationException('لا تملك صلاحية تحميل الملفات.');
+            throw new AuthorizationException(__('You do not have permission to download files.'));
         }
 
         $data = $request->validate([
@@ -287,11 +287,11 @@ class FileController extends Controller
         abort_if($files->isEmpty() && $folders->isEmpty(), 404);
 
         $maxFiles = (int) \App\Models\Setting::get('max_zip_files', 2000);
-        abort_if($files->count() + $folders->sum(fn ($f) => $f->files()->count()) > $maxFiles, 422, 'عدد الملفات يتجاوز الحد الأقصى المسموح به لأرشيف واحد.');
+        abort_if($files->count() + $folders->sum(fn ($f) => $f->files()->count()) > $maxFiles, 422, __('Too many files for one archive.'));
 
         $zipPath = $builder->build($files, $folders);
 
-        ActivityLog::record('file.bulk_download', 'حمّل عناصر متعددة كملف مضغوط');
+        ActivityLog::record('file.bulk_download', __('Downloaded several items as a zip'));
 
         return response()->download($zipPath, 'archive.zip')->deleteFileAfterSend();
     }

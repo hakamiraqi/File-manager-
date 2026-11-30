@@ -62,7 +62,7 @@ class OcrRunner
             return $record('disabled');
         }
         if (! $this->engine->available()) {
-            return $record('no_engine', 'برنامج Tesseract غير مثبت على هذا الحاسوب.');
+            return $record('no_engine', __('Tesseract is not installed on this computer.'));
         }
         $this->enqueue();
         if (! $force && ! OcrSettings::inWindow()) {
@@ -84,7 +84,7 @@ class OcrRunner
             $processed++;
 
             if (! $force && ! OcrSettings::inWindow()) {
-                $stopReason = 'انتهى وقت العمل المحدد.';
+                $stopReason = __('The working time window ended.');
                 break;
             }
             $now = $this->monitor->sample();
@@ -107,7 +107,7 @@ class OcrRunner
         try {
             $path = $file->disk()->path($file->path);
             if (! is_file($path)) {
-                throw new \RuntimeException('الملف غير موجود على القرص.');
+                throw new \RuntimeException(__('The file is missing on disk.'));
             }
             $isPdf = strtolower((string) $file->extension) === 'pdf';
             if ($isPdf) {
@@ -131,8 +131,8 @@ class OcrRunner
                 'content_text' => $merged === null ? null : mb_substr($merged, 0, 2_000_000),
                 'content_indexed_at' => now(),
                 'ocr_status' => 'done',
-                'ocr_error' => $text === '' ? 'لم يُعثر على نص مقروء.'
-                    : (! empty($result['partial']) ? 'قُرئت '.$result['pages'].(isset($result['total']) ? ' صفحة من '.$result['total'] : ' صفحة').' ضمن الوقت المسموح.' : null),
+                'ocr_error' => $text === '' ? __('No readable text was found.')
+                    : (! empty($result['partial']) ? (isset($result['total']) ? __('Read :pages of :total pages within the time allowed.', ['pages' => $result['pages'], 'total' => $result['total']]) : __('Read :pages pages within the time allowed.', ['pages' => $result['pages']])) : null),
                 'ocr_pages' => $result['pages'],
                 'ocr_seconds' => (int) round(microtime(true) - $started),
                 'ocr_done_at' => now(),

@@ -25,7 +25,7 @@ class ShareNotificationMail extends Mailable implements ShouldQueue
         $senderName = $this->share->user?->name ?? config('app.name');
 
         return new Envelope(
-            subject: "{$senderName} شارك معك ملفاً عبر ".config('app.name'),
+            subject: __(':sender shared a file with you on :app', ['sender' => $senderName, 'app' => config('app.name')]),
         );
     }
 

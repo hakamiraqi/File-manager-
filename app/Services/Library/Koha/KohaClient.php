@@ -42,10 +42,10 @@ class KohaClient
                 'client_secret' => KohaSettings::secret(),
             ]);
         } catch (ConnectionException $e) {
-            throw new KohaError('تعذّر الاتصال بخادم Koha: '.$e->getMessage());
+            throw new KohaError(__('Could not connect to the Koha server: :error', ['error' => $e->getMessage()]));
         }
         if (! $r->successful() || ! $r->json('access_token')) {
-            throw new KohaError('رفض Koha مفتاح الربط (Client ID / Secret). تأكد منه ومن تفعيل RESTOAuth2ClientCredentials.', $r->status(), (array) $r->json());
+            throw new KohaError(__('Koha rejected the API key (Client ID / Secret). Check it and that RESTOAuth2ClientCredentials is enabled.'), $r->status(), (array) $r->json());
         }
         Cache::put($key, $r->json('access_token'), max(60, (int) $r->json('expires_in', 3600) - 60));
 
@@ -74,7 +74,7 @@ class KohaClient
 
                 return $req->send($method, $this->base().$path, $options);
             } catch (ConnectionException $e) {
-                throw new KohaError('تعذّر الاتصال بخادم Koha: '.$e->getMessage());
+                throw new KohaError(__('Could not connect to the Koha server: :error', ['error' => $e->getMessage()]));
             }
         };
         $r = $do(false);
@@ -83,8 +83,8 @@ class KohaClient
         }
         if ($r->status() === 401) {
             throw new KohaError(KohaSettings::basic()
-                ? 'رفض Koha اسم المستخدم أو كلمة المرور، أو أن RESTBasicAuth غير مفعّل في Koha.'
-                : 'رفض Koha مفتاح الربط.', 401, (array) $r->json());
+                ? __('Koha rejected the username or password, or RESTBasicAuth is not enabled in Koha.')
+                : __('Koha rejected the API key.'), 401, (array) $r->json());
         }
         if ($r->failed()) {
             $data = (array) $r->json();

@@ -29,12 +29,12 @@ class AiClient
     public function ask(string $system, array $messages, int $maxTokens = 1500, int $timeout = 120): string
     {
         if (! self::enabled()) {
-            throw new RuntimeException('المساعد الذكي غير مفعّل. يضيف المدير مفتاحه في الإعدادات.');
+            throw new RuntimeException(__('The AI assistant is not enabled. The admin adds its key in the settings.'));
         }
         try {
             $key = Crypt::decryptString((string) Setting::get('ai_api_key'));
         } catch (Throwable) {
-            throw new RuntimeException('مفتاح الذكاء الاصطناعي المحفوظ غير صالح؛ أعد حفظه في الإعدادات.');
+            throw new RuntimeException(__('The saved AI key is not valid; save it again in the settings.'));
         }
         try {
             $response = Http::timeout($timeout)->withHeaders([
@@ -47,16 +47,16 @@ class AiClient
                 'messages' => $messages,
             ]);
         } catch (Throwable) {
-            throw new RuntimeException('تعذّر الوصول إلى خدمة الذكاء الاصطناعي؛ تحقق من اتصال الخادم بالإنترنت.');
+            throw new RuntimeException(__('Could not reach the AI service; check the server internet connection.'));
         }
         if ($response->status() === 401) {
-            throw new RuntimeException('مفتاح الذكاء الاصطناعي مرفوض؛ راجعه في الإعدادات.');
+            throw new RuntimeException(__('The AI key was rejected; check it in the settings.'));
         }
         if ($response->status() === 429) {
-            throw new RuntimeException('الخدمة مشغولة الآن؛ حاول بعد قليل.');
+            throw new RuntimeException(__('The service is busy; try again shortly.'));
         }
         if ($response->failed()) {
-            throw new RuntimeException('تعذّر الاتصال بخدمة الذكاء الاصطناعي ('.$response->status().').');
+            throw new RuntimeException(__('Could not connect to the AI service (:status).', ['status' => $response->status()]));
         }
         $text = collect($response->json('content') ?? [])->where('type', 'text')->pluck('text')->implode("\n");
 

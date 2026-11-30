@@ -72,7 +72,7 @@ class FolderController extends Controller
             return response()->json(['folder' => $folder]);
         }
 
-        return back()->with('success', 'تم إنشاء المجلد بنجاح.');
+        return back()->with('success', __('Folder created.'));
     }
 
     public function update(Request $request, Folder $folder): RedirectResponse
@@ -134,7 +134,7 @@ class FolderController extends Controller
 
         ActivityLog::record('folder.updated', __('Updated folder ":name"', ['name' => $folder->name]), $folder);
 
-        return back()->with('success', 'تم تحديث المجلد.');
+        return back()->with('success', __('Folder updated.'));
     }
 
     public function copy(Request $request, Folder $folder): RedirectResponse
@@ -163,7 +163,7 @@ class FolderController extends Controller
 
         ActivityLog::record('folder.copied', __('Copied folder ":name"', ['name' => $folder->name]), $copy);
 
-        return back()->with('success', 'تم نسخ المجلد.');
+        return back()->with('success', __('Folder copied.'));
     }
 
     public function destroy(Request $request, Folder $folder): RedirectResponse

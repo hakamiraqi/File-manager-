@@ -44,7 +44,7 @@ class LibraryMap
             ],
             'name' => (string) ($saved['name'] ?? ''),
             // «طوابق البناية»: one name per floor, ground floor first.
-            'storeys' => array_values(array_map('strval', $saved['storeys'] ?? [])) ?: ['الطابق الأرضي'],
+            'storeys' => array_values(array_map('strval', $saved['storeys'] ?? [])) ?: [__('Ground floor')],
             // «كل قاعة مستقلة»: readers see only the hall they are in, one at a time.
             'separate_halls' => (bool) ($saved['separate_halls'] ?? false),
             // «مخطط البناية»: a picture of each floor's plan, drawn over in the editor.
@@ -79,7 +79,7 @@ class LibraryMap
             'depth' => (float) $floor['depth'],
             'entrance' => ['x' => (float) $floor['entrance']['x'], 'y' => (float) $floor['entrance']['y']],
             'name' => (string) ($floor['name'] ?? ''),
-            'storeys' => array_values(array_map(fn ($n) => trim((string) $n), $floor['storeys'] ?? [])) ?: ['الطابق الأرضي'],
+            'storeys' => array_values(array_map(fn ($n) => trim((string) $n), $floor['storeys'] ?? [])) ?: [__('Ground floor')],
             'separate_halls' => (bool) ($floor['separate_halls'] ?? false),
             'backgrounds' => $backgrounds = $this->cleanBackgrounds($floor['backgrounds'] ?? []),
         ], JSON_UNESCAPED_UNICODE));

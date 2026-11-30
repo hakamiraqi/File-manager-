@@ -18,7 +18,7 @@ class OfficeWriter
     {
         $zip = new ZipArchive;
         if ($zip->open($out, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            throw new PdfToolException('تعذّر إنشاء ملف Excel.');
+            throw new PdfToolException(__('The Excel file could not be created.'));
         }
         $sheets = $sheets ?: ['Sheet1' => [['']]];
         $names = [];
@@ -95,7 +95,7 @@ class OfficeWriter
     {
         $template = resource_path('office-templates/blank.pptx');
         if (! copy($template, $out)) {
-            throw new PdfToolException('تعذّر إنشاء ملف PowerPoint.');
+            throw new PdfToolException(__('The PowerPoint file could not be created.'));
         }
         $zip = new ZipArchive;
         $zip->open($out);

@@ -248,7 +248,7 @@ class LibraryController extends Controller
     {
         abort_if($loan->returned_at === null, 422, __('The fine is collected after the book is returned.'));
         $loan->update(['fine_paid_at' => now()]);
-        ActivityLog::record('library.fine_paid', __('Collected a fine of :fine_amount from :name', ['fine_amount' => $loan->fine_amount, 'name' => $loan->member?->name]));
+        ActivityLog::record('library.fine_paid', __('Collected a fine of :fine_amount from :name', ['fine_amount' => \App\Support\Money::format($loan->fine_amount), 'name' => $loan->member?->name]));
 
         return response()->json(['message' => __('Fine payment recorded.')]);
     }
@@ -256,7 +256,7 @@ class LibraryController extends Controller
     public function waiveFine(Loan $loan): JsonResponse
     {
         $loan->update(['fine_waived' => true]);
-        ActivityLog::record('library.fine_waived', __('Waived a fine of :fine_amount for :name', ['name' => $loan->member?->name, 'fine_amount' => $loan->fine_amount]));
+        ActivityLog::record('library.fine_waived', __('Waived a fine of :fine_amount for :name', ['name' => $loan->member?->name, 'fine_amount' => \App\Support\Money::format($loan->fine_amount)]));
 
         return response()->json(['message' => __('Fine waived.')]);
     }

@@ -50,7 +50,7 @@ class SubtitleController extends Controller
 
         ActivityLog::record('subtitle.uploaded', __('Added subtitles ":label" to file ":name"', ['label' => $subtitle->label, 'name' => $file->name]), $file);
 
-        return back()->with('success', 'تمت إضافة الترجمة.');
+        return back()->with('success', __('Subtitles added.'));
     }
 
     public function show(Request $request, Subtitle $subtitle)

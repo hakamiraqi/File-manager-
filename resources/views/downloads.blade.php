@@ -1,10 +1,10 @@
 @php
-    $siteName = \App\Models\Setting::get('site_name', config('app.name', 'مسماري'));
+    $siteName = \App\Models\Setting::get('site_name', config('app.name', 'Masmari'));
     $cards = [
-        'android' => ['title' => 'أندرويد', 'sub' => 'ملف APK للهواتف والأجهزة اللوحية', 'icon' => 'android', 'hint' => 'افتح الملف بعد التنزيل واسمح بالتثبيت من هذا المصدر.'],
-        'ios' => ['title' => 'آيفون', 'sub' => 'ملف IPA (غير موقّع)', 'icon' => 'ios', 'hint' => 'يُثبَّت عبر Sideloadly أو AltStore باستخدام حساب Apple الخاص بك.'],
-        'windows' => ['title' => 'ويندوز', 'sub' => 'برنامج تثبيت لأجهزة الكمبيوتر', 'icon' => 'windows', 'hint' => 'شغّل ملف التثبيت واتبع الخطوات.'],
-        'offline_server' => ['title' => 'سيرفر بدون إنترنت', 'sub' => 'نسخة كاملة تعمل على كمبيوتر ويندوز داخل الشبكة المحلية', 'icon' => 'server', 'hint' => 'فك الضغط في مجلد مثل C:\FileNestOffline ثم شغّل Start.bat.'],
+        'android' => ['title' => __('Android'), 'sub' => __('APK file for phones and tablets'), 'icon' => 'android', 'hint' => __('Open the file after downloading and allow installing from this source.')],
+        'ios' => ['title' => __('iPhone'), 'sub' => __('IPA file (unsigned)'), 'icon' => 'ios', 'hint' => __('Install it with Sideloadly or AltStore using your own Apple account.')],
+        'windows' => ['title' => __('Windows'), 'sub' => __('Installer for computers'), 'icon' => 'windows', 'hint' => __('Run the installer and follow the steps.')],
+        'offline_server' => ['title' => __('Offline server'), 'sub' => __('A full copy that runs on a Windows computer in the local network'), 'icon' => 'server', 'hint' => __('Unzip it into a folder such as C:\\FileNestOffline, then run Start.bat.')],
     ];
     $svg = [
         'android' => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22A11.5 11.5 0 0 0 12 8.08c-1.77 0-3.43.39-4.92 1.06L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>',
@@ -20,11 +20,11 @@
     };
 @endphp
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Locales::dir(app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>تنزيل التطبيقات - {{ $siteName }}</title>
+    <title>{{ __('Download the apps') }} - {{ $siteName }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <style>
@@ -53,8 +53,8 @@
 </head>
 <body>
 <main>
-    <div class="brand"><img src="{{ asset('favicon.svg') }}" alt=""><h1>تنزيل {{ $siteName }}</h1></div>
-    <p class="lead">التطبيقات تتصل بهذا الموقع مباشرة، ويمكن ربطها بسيرفر محلي (بدون إنترنت) من «إعدادات الخادم» داخل التطبيق.</p>
+    <div class="brand"><img src="{{ asset('favicon.svg') }}" alt=""><h1>{{ __('Download :app', ['app' => $siteName]) }}</h1></div>
+    <p class="lead">{{ __('The apps connect to this site directly, and can be pointed at a local (offline) server from «Server settings» inside the app.') }}</p>
     <div class="grid">
         @foreach ($cards as $key => $card)
             @php $rel = $releases[$key] ?? null; @endphp
@@ -62,15 +62,15 @@
                 <div class="head"><div class="icon icon-{{ $card['icon'] }}">{!! $svg[$card['icon']] !!}</div><div><div class="title">{{ $card['title'] }}</div><div class="sub">{{ $card['sub'] }}</div></div></div>
                 <div class="hint">{{ $card['hint'] }}</div>
                 @if ($rel)
-                    <div class="ver">الإصدار {{ $rel['version'] }} @if ($rel['size']) · {{ $human($rel['size']) }} @endif</div>
-                    <a class="btn" href="{{ $rel['url'] }}" download>تنزيل</a>
+                    <div class="ver">{{ __('Version :v', ['v' => $rel['version']]) }} @if ($rel['size']) · {{ $human($rel['size']) }} @endif</div>
+                    <a class="btn" href="{{ $rel['url'] }}" download>{{ __('Download') }}</a>
                 @else
-                    <div class="none">غير متوفر حالياً، يجهز قريباً.</div>
+                    <div class="none">{{ __('Not available yet, coming soon.') }}</div>
                 @endif
             </div>
         @endforeach
     </div>
-    <a class="back" href="{{ url('/login') }}">← العودة لتسجيل الدخول</a>
+    <a class="back" href="{{ url('/login') }}">← {{ __('Back to sign in') }}</a>
 </main>
 </body>
 </html>

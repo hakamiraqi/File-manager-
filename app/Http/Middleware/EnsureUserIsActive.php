@@ -19,7 +19,7 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'تم تعليق هذا الحساب. الرجاء التواصل مع الإدارة.',
+                'email' => __('This account is suspended. Please contact the administration.'),
             ]);
         }
 

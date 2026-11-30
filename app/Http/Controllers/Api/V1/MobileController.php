@@ -67,8 +67,8 @@ class MobileController extends Controller
             ]),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
             'facets' => $request->integer('page', 1) === 1 ? $catalog->facets($user) : null,
-            'degree_labels' => ThesisCatalog::DEGREE_LABELS,
-            'language_labels' => ThesisCatalog::LANGUAGE_LABELS,
+            'degree_labels' => ThesisCatalog::degreeLabels(),
+            'language_labels' => ThesisCatalog::languageLabels(),
         ]);
     }
 

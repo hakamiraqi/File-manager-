@@ -63,7 +63,7 @@ class PublicShareController extends Controller
         abort_if($share->isExpired(), 410, __('This share link has expired.'));
         abort_if($share->isDownloadLimitReached(), 410, __('The download limit has been reached.'));
         abort_unless($share->allow_download, 403, __('Downloading is not allowed for this share.'));
-        abort_unless($this->isUnlocked($request, $share), 403, 'هذه المشاركة محمية بكلمة مرور.');
+        abort_unless($this->isUnlocked($request, $share), 403, __('This share is protected by a password.'));
 
         if (\App\Models\Setting::get('show_captcha_download', false)) {
             app(\App\Services\CaptchaValidator::class)->assertValid($request);

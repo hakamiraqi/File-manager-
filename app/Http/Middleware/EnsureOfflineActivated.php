@@ -20,7 +20,7 @@ class EnsureOfflineActivated
         }
 
         if ($request->expectsJson() || $request->is('api/*')) {
-            return response()->json(['message' => 'النظام غير مفعّل على هذا الحاسوب.'], 403);
+            return response()->json(['message' => __('The system is not activated on this computer.')], 403);
         }
 
         return redirect('/activate');

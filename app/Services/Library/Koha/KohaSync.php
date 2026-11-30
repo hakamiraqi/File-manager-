@@ -233,8 +233,8 @@ class KohaSync
                 $copy->update(['status' => BookCopy::ON_HOLD]);
             }
             if ($ready && ! $wasReady) {
-                $this->notifier->notify($member, 'hold_ready', 'كتابك المحجوز جاهز',
-                    "كتاب \"{$book->title}\" جاهز للاستلام من المكتبة".($copy ? " (النسخة {$copy->barcode})" : '').'.');
+                $this->notifier->notify($member, 'hold_ready', __('Your held book is ready'),
+                    ($copy ? __('":title" is ready to collect at the library (copy :barcode).', ['title' => $book->title, 'barcode' => $copy->barcode]) : __('":title" is ready to collect at the library.', ['title' => $book->title])));
             }
         }
 
@@ -274,7 +274,7 @@ class KohaSync
         $book ??= new Book;
 
         $r->remove('952', '995');
-        $book->fill($fields + ['title' => $book->title ?: 'بلا عنوان']);
+        $book->fill($fields + ['title' => $book->title ?: __('Untitled')]);
         $book->fill(['koha_biblio_id' => $id, 'marc_xml' => MarcWriter::xml($r, true)]);
         if (preg_match('/^FN\d+$/', (string) $book->marc_control)) {
             $book->marc_control = $book->getOriginal('marc_control');
@@ -385,7 +385,7 @@ class KohaSync
             $user = $email !== '' ? User::where('email', $email)->whereDoesntHave('libraryMember')->first() : null;
             $m = LibraryMember::create([
                 'user_id' => $user?->id,
-                'name' => trim(($p['firstname'] ?? '').' '.($p['surname'] ?? '')) ?: 'قارئ Koha '.$patronId,
+                'name' => trim(($p['firstname'] ?? '').' '.($p['surname'] ?? '')) ?: __('Koha reader :id', ['id' => $patronId]),
                 'card_number' => ($card !== '' && ! LibraryMember::where('card_number', $card)->exists()) ? $card : 'K'.$patronId,
                 'email' => $email ?: null,
                 'phone' => $p['mobile'] ?? $p['phone'] ?? null,
