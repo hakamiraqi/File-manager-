@@ -2276,5 +2276,8 @@
     "license.hint": "تجده في حسابك على Envato ضمن Downloads ثم «License certificate & purchase code». الكود الواحد يفعّل موقعاً حياً واحداً، والعناوين المحلية والتجريبية مجانية دائماً.",
     "license.moved": "الترخيص المحفوظ يخص :domain. فعّله من جديد لهذا العنوان.",
     "license.checking": "جارٍ التحقق…",
-    "license.activate": "تفعيل"
+    "license.activate": "تفعيل",
+    "demo.title": "نسخة تجريبية: ادخل كمدير",
+    "demo.fill": "تعبئة",
+    "demo.reset": "تُصفّر بيانات النسخة التجريبية كل ليلة."
 }

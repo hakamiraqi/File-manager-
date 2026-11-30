@@ -30,3 +30,8 @@ Schedule::command('covers:run')->everyTenMinutes()->withoutOverlapping(60)->runI
 
 // Videos uploaded any way (app, folders, lectures, older uploads) get their lower qualities too.
 Schedule::command('videos:qualities')->everyFifteenMinutes()->withoutOverlapping(30);
+
+// Public demo: wiped and rebuilt every night (only when MASMARI_DEMO=true).
+if (config('filenest.demo.enabled')) {
+    Schedule::command('masmari:demo-reset --force')->dailyAt('03:00')->timezone(\App\Support\LocalTime::zone());
+}

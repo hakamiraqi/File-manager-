@@ -790,5 +790,6 @@
     "This purchase code was not found.": "لم يُعثر على كود الشراء هذا.",
     "This purchase code is for another item.": "كود الشراء هذا لمنتج آخر.",
     "Time zone": "المنطقة الزمنية",
-    "Currency (for library fines)": "العملة (لغرامات المكتبة)"
+    "Currency (for library fines)": "العملة (لغرامات المكتبة)",
+    "This is disabled in the demo.": "هذا الخيار معطّل في النسخة التجريبية."
 }

@@ -44,6 +44,11 @@ class HandleInertiaRequests extends Middleware
                 'twoFactorEnabled' => $user?->hasEnabledTwoFactorAuthentication() ?? false,
             ],
             // The bell counter in the top bar.
+            // Public demo: the login page shows the sign-in details.
+            'demo' => config('filenest.demo.enabled') ? [
+                'email' => config('filenest.demo.email'),
+                'password' => config('filenest.demo.password'),
+            ] : null,
             // Envato licence state, for the admin menu and the reminder banner.
             'license' => fn () => $user?->hasAdminCapability('can_manage_settings') && \App\Support\License::applies()
                 ? \Illuminate\Support\Arr::only(\App\Support\License::status(), ['applies', 'activated'])
@@ -110,6 +115,7 @@ class HandleInertiaRequests extends Middleware
             ),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
                 'shareUrl' => fn () => $request->session()->get('shareUrl'),
                 'shareId' => fn () => $request->session()->get('shareId'),
                 'twoFactorSecret' => fn () => $request->session()->get('twoFactorSecret'),

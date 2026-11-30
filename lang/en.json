@@ -2272,5 +2272,8 @@
     "license.hint": "You find it in your Envato account under Downloads, then “License certificate & purchase code”. One code activates one live site; local and test addresses are always free.",
     "license.moved": "The saved licence belongs to :domain. Activate it again for this address.",
     "license.checking": "Checking…",
-    "license.activate": "Activate"
+    "license.activate": "Activate",
+    "demo.title": "Demo: sign in as administrator",
+    "demo.fill": "Fill in",
+    "demo.reset": "The demo data is reset every night."
 }
