@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Downloads a remote URL into the current user's drive (VFM's "remote
+ * Downloads a remote URL into the current user's drive (the "remote
  * uploader"). Deliberately paranoid about SSRF: only plain http(s) is
  * accepted, the resolved IP must be public/routable, redirects are not
  * followed blindly, and the download is capped at max_upload_mb.

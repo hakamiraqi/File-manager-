@@ -48,8 +48,13 @@ class AppServiceProvider extends ServiceProvider
             $event->extendSocialite('linkedin-openid', LinkedInProvider::class);
         });
 
-        $this->configureOauthFromSettings();
-        $this->configureMailFromSettings();
+        if (\App\Support\Installer::isInstalled()) {
+            $this->configureOauthFromSettings();
+            $this->configureMailFromSettings();
+        } else {
+            // Not installed yet (see /install): nothing may touch the database.
+            config(['session.driver' => 'file', 'cache.default' => 'file']);
+        }
 
         foreach ([
             'manage-appearance' => 'can_manage_appearance',

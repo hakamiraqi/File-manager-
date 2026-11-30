@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Mail;
 /**
  * Sends the admin-facing event e-mails governed by the "notify_*" settings
  * (notify_upload, notify_download, notify_login, notify_newfolder,
- * notify_registration), mirroring VFM's per-event notification toggles.
+ * notify_registration), one toggle per event.
  * Every admin with an active account receives these; there is no per-user
- * subscription concept, matching the original product.
+ * subscription concept.
  */
 class NotificationDispatcher
 {

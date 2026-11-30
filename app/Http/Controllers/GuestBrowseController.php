@@ -19,8 +19,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Unauthenticated browsing of the folders an admin has flagged "public",
  * gated by the global guest_access_enabled toggle and the guest row of the
- * role permission matrix (view/download only, mirroring VFM's
- * view_enable_guest / download_enable_guest split).
+ * role permission matrix (view/download only).
  */
 class GuestBrowseController extends Controller
 {

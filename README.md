@@ -57,17 +57,26 @@ Built from scratch on **Laravel 13, Inertia.js, Vue 3 and MySQL**. English and A
 
 Optional tools unlock extra features: **Tesseract** (OCR), **LibreOffice** (Office conversion and previews), **FFmpeg** (video thumbnails and qualities), **Poppler / qpdf / Ghostscript** (PDF tools).
 
-## Quick install
+## Install in the browser
+
+1. Upload the files to your server and point the web root at the `public/` folder.
+2. Create an empty MySQL or MariaDB database.
+3. Open your site. The installer starts by itself: it checks the server, asks for the database details, creates the tables and your administrator account.
+
+No terminal is needed. The installer disappears once it has finished.
+
+## Install from the command line
 
 ```bash
 composer install --no-dev --optimize-autoloader
-npm ci && npm run build
 cp .env.example .env
 php artisan key:generate
-# set APP_URL and the DB_* values in .env
+# set APP_URL, APP_LOCALE (en or ar) and the DB_* values in .env
 php artisan migrate --seed
 php artisan storage:link
 ```
+
+The seeder creates a demo admin (`admin@filenest.test` / `password`); change it straight away. The compiled front end ships in `public/build`; run `npm ci && npm run build` only if you change it.
 
 Then add the scheduler to cron:
 
@@ -75,7 +84,7 @@ Then add the scheduler to cron:
 * * * * * cd /path/to/masmari && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Sign in with the account created by the seeder and change its password straight away. Full step-by-step instructions, an Nginx example and the REST API reference are in the developer documentation.
+Full step-by-step instructions, an Nginx example and the REST API reference are in the developer documentation.
 
 ## License
 

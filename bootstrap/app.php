@@ -12,6 +12,16 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
+            // The installer runs before there is a database, so it gets only
+            // the cookie/session/CSRF part of the web group.
+            \Illuminate\Support\Facades\Route::middleware([
+                \Illuminate\Cookie\Middleware\EncryptCookies::class,
+                \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+                \Illuminate\Session\Middleware\StartSession::class,
+                \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+                \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            ])->group(__DIR__.'/../routes/install.php');
+
             \Illuminate\Support\Facades\Route::middleware('web')
                 ->group(__DIR__.'/../routes/admin.php');
 
@@ -26,6 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(\App\Http\Middleware\RedirectToInstaller::class);
+
         $middleware->web(append: [
             \App\Http\Middleware\EnsureOfflineActivated::class,
             \App\Http\Middleware\IpAccessControl::class,

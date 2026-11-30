@@ -36,8 +36,7 @@ function forgetPending(identifier) {
 /**
  * Tracks one or more concurrent uploads, each split into fixed-size chunks
  * so large files never hit PHP's upload_max_filesize / post_max_size and
- * a dropped connection only has to retry the last chunk (mirrors VFM's
- * "chunked uploads using the HTML5 file API" behaviour), plus:
+ * a dropped connection only has to retry the last chunk, plus:
  *
  *  - a visible per-file progress bar with pause/resume/cancel controls;
  *  - automatic retry of a single failed chunk before giving up;
