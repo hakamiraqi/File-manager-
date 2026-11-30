@@ -598,7 +598,7 @@ function uploadFromUrl() {
                 class="mb-4"
                 :look="look"
                 :title="currentFolder.name"
-                :subtitle="themeByKey(look.theme)?.name || ''"
+                :subtitle="look.theme ? t('theme.' + look.theme, themeByKey(look.theme)?.name || '') : ''"
             >
                 <button
                     v-if="can.rename_folder"

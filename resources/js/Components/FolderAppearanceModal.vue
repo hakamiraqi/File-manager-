@@ -20,7 +20,7 @@ const emit = defineEmits(['close']);
 const form = useForm({ color: '', theme: '', logo: null, cover: null, remove_logo: false, remove_cover: false });
 const logoPreview = ref(null);
 const coverPreview = ref(null);
-const tab = ref('tikrit');
+const tab = ref('colleges');
 
 watch(() => [props.show, props.folder?.id], () => {
     if (!props.show || !props.folder) return;
@@ -30,7 +30,7 @@ watch(() => [props.show, props.folder?.id], () => {
     form.theme = props.folder.theme || '';
     logoPreview.value = props.folder.logo_url || null;
     coverPreview.value = props.folder.cover_url || null;
-    tab.value = !props.folder.theme || themeByKey(props.folder.theme)?.group === 'tikrit' ? 'tikrit' : 'plain';
+    tab.value = !props.folder.theme || themeByKey(props.folder.theme)?.group === 'colleges' ? 'colleges' : 'plain';
 }, { immediate: true });
 
 const preview = computed(() => ({
@@ -92,14 +92,14 @@ function resetAll() {
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ t('folder_look.hint', 'المجلدات التي بداخله تأخذ نفس المظهر ما لم يكن لها مظهرها الخاص.') }}</p>
             </div>
 
-            <FolderCover :look="preview" :title="folder.name" :subtitle="themeByKey(form.theme)?.name || ''" small />
+            <FolderCover :look="preview" :title="folder.name" :subtitle="form.theme ? t('theme.' + form.theme, themeByKey(form.theme)?.name || '') : ''" small />
 
             <!-- Themes -->
             <section>
                 <div class="mb-2 flex items-center gap-2">
                     <h3 class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ t('folder_look.theme', 'الثيم') }}</h3>
                     <div class="ms-auto flex overflow-hidden rounded-lg border border-gray-200 text-xs dark:border-gray-600">
-                        <button type="button" class="px-2.5 py-1" :class="tab === 'tikrit' ? 'bg-[var(--accent-600)] text-white' : 'text-gray-600 dark:text-gray-300'" @click="tab = 'tikrit'">{{ t('folder_look.tikrit', 'كليات جامعة تكريت') }}</button>
+                        <button type="button" class="px-2.5 py-1" :class="tab === 'colleges' ? 'bg-[var(--accent-600)] text-white' : 'text-gray-600 dark:text-gray-300'" @click="tab = 'colleges'">{{ t('folder_look.tikrit', 'University colleges') }}</button>
                         <button type="button" class="px-2.5 py-1" :class="tab === 'plain' ? 'bg-[var(--accent-600)] text-white' : 'text-gray-600 dark:text-gray-300'" @click="tab = 'plain'">{{ t('folder_look.plain', 'عامة') }}</button>
                     </div>
                 </div>
@@ -115,7 +115,7 @@ function resetAll() {
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" :style="{ background: th.primary, color: th.secondary }">
                             <FolderThemeIcon :icon="th.icon" class="h-5 w-5" />
                         </span>
-                        <span class="line-clamp-2 leading-snug text-gray-700 dark:text-gray-200">{{ th.name }}</span>
+                        <span class="line-clamp-2 leading-snug text-gray-700 dark:text-gray-200">{{ t('theme.' + th.key, th.name) }}</span>
                         <CheckIcon v-if="form.theme === th.key" class="absolute end-1 top-1 h-4 w-4 text-[var(--accent-600)]" />
                     </button>
                 </div>

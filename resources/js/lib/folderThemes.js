@@ -1,32 +1,33 @@
-// Folder themes (2026-11-28): one per Tikrit University college, plus a few plain ones.
+// Folder themes (2026-11-28): one per university college, plus a few plain ones.
+// Names are English here; the interface shows t('theme.<key>') (lang/*.json).
 // The colours follow the usual academic faculty colours (lilac for dentistry, green for
 // medicine, purple for law…), not an official palette: each folder can still pick its own colour,
 // logo and cover picture on top of a theme.
 
 export const FOLDER_THEMES = [
-    { key: 'tu-university', group: 'tikrit', name: 'رئاسة جامعة تكريت', primary: '#1e3a8a', secondary: '#ca8a04', icon: 'cap', pattern: 'tablet' },
-    { key: 'tu-dentistry', group: 'tikrit', name: 'كلية طب الأسنان', primary: '#6d28d9', secondary: '#c4b5fd', icon: 'tooth', pattern: 'dots' },
-    { key: 'tu-medicine', group: 'tikrit', name: 'كلية الطب', primary: '#15803d', secondary: '#86efac', icon: 'heart', pattern: 'cross' },
-    { key: 'tu-pharmacy', group: 'tikrit', name: 'كلية الصيدلة', primary: '#4d7c0f', secondary: '#d9f99d', icon: 'beaker', pattern: 'hex' },
-    { key: 'tu-nursing', group: 'tikrit', name: 'كلية التمريض', primary: '#c2410c', secondary: '#fed7aa', icon: 'heart', pattern: 'cross' },
-    { key: 'tu-veterinary', group: 'tikrit', name: 'كلية الطب البيطري', primary: '#475569', secondary: '#cbd5e1', icon: 'paw', pattern: 'dots' },
-    { key: 'tu-engineering', group: 'tikrit', name: 'كلية الهندسة', primary: '#c2410c', secondary: '#fdba74', icon: 'cog', pattern: 'grid' },
-    { key: 'tu-petroleum', group: 'tikrit', name: 'كلية هندسة النفط والمعادن', primary: '#292524', secondary: '#f59e0b', icon: 'fire', pattern: 'grid' },
-    { key: 'tu-science', group: 'tikrit', name: 'كلية العلوم', primary: '#a16207', secondary: '#fde047', icon: 'atom', pattern: 'hex' },
-    { key: 'tu-computer', group: 'tikrit', name: 'كلية علوم الحاسوب والرياضيات', primary: '#0e7490', secondary: '#67e8f9', icon: 'chip', pattern: 'grid' },
-    { key: 'tu-agriculture', group: 'tikrit', name: 'كلية الزراعة', primary: '#3f6212', secondary: '#facc15', icon: 'leaf', pattern: 'dots' },
-    { key: 'tu-edu-pure', group: 'tikrit', name: 'كلية التربية للعلوم الصرفة', primary: '#0369a1', secondary: '#7dd3fc', icon: 'cap', pattern: 'hex' },
-    { key: 'tu-edu-human', group: 'tikrit', name: 'كلية التربية للعلوم الإنسانية', primary: '#1d4ed8', secondary: '#bfdbfe', icon: 'book', pattern: 'tablet' },
-    { key: 'tu-edu-women', group: 'tikrit', name: 'كلية التربية للبنات', primary: '#be185d', secondary: '#fbcfe8', icon: 'book', pattern: 'dots' },
-    { key: 'tu-sports', group: 'tikrit', name: 'كلية التربية البدنية وعلوم الرياضة', primary: '#047857', secondary: '#6ee7b7', icon: 'trophy', pattern: 'grid' },
-    { key: 'tu-arts', group: 'tikrit', name: 'كلية الآداب', primary: '#b91c1c', secondary: '#fecaca', icon: 'book', pattern: 'tablet' },
-    { key: 'tu-law', group: 'tikrit', name: 'كلية الحقوق', primary: '#6b21a8', secondary: '#e9d5ff', icon: 'scale', pattern: 'tablet' },
-    { key: 'tu-politics', group: 'tikrit', name: 'كلية العلوم السياسية', primary: '#1e40af', secondary: '#fcd34d', icon: 'globe', pattern: 'dots' },
-    { key: 'tu-economics', group: 'tikrit', name: 'كلية الإدارة والاقتصاد', primary: '#9a3412', secondary: '#fdba74', icon: 'chart', pattern: 'grid' },
-    { key: 'tu-islamic', group: 'tikrit', name: 'كلية العلوم الإسلامية', primary: '#166534', secondary: '#fde68a', icon: 'moon', pattern: 'star' },
-    { key: 'plain-clay', group: 'plain', name: 'طين رافدي', primary: '#9a3412', secondary: '#fcd9b6', icon: 'tablet', pattern: 'tablet' },
-    { key: 'plain-night', group: 'plain', name: 'ليلي', primary: '#0f172a', secondary: '#38bdf8', icon: 'folder', pattern: 'star' },
-    { key: 'plain-archive', group: 'plain', name: 'أرشيف رسمي', primary: '#334155', secondary: '#e2e8f0', icon: 'archive', pattern: 'grid' },
+    { key: 'tu-university', group: 'colleges', name: 'University', primary: '#1e3a8a', secondary: '#ca8a04', icon: 'cap', pattern: 'tablet' },
+    { key: 'tu-dentistry', group: 'colleges', name: 'College of Dentistry', primary: '#6d28d9', secondary: '#c4b5fd', icon: 'tooth', pattern: 'dots' },
+    { key: 'tu-medicine', group: 'colleges', name: 'College of Medicine', primary: '#15803d', secondary: '#86efac', icon: 'heart', pattern: 'cross' },
+    { key: 'tu-pharmacy', group: 'colleges', name: 'College of Pharmacy', primary: '#4d7c0f', secondary: '#d9f99d', icon: 'beaker', pattern: 'hex' },
+    { key: 'tu-nursing', group: 'colleges', name: 'College of Nursing', primary: '#c2410c', secondary: '#fed7aa', icon: 'heart', pattern: 'cross' },
+    { key: 'tu-veterinary', group: 'colleges', name: 'College of Veterinary Medicine', primary: '#475569', secondary: '#cbd5e1', icon: 'paw', pattern: 'dots' },
+    { key: 'tu-engineering', group: 'colleges', name: 'College of Engineering', primary: '#c2410c', secondary: '#fdba74', icon: 'cog', pattern: 'grid' },
+    { key: 'tu-petroleum', group: 'colleges', name: 'College of Petroleum and Mining Engineering', primary: '#292524', secondary: '#f59e0b', icon: 'fire', pattern: 'grid' },
+    { key: 'tu-science', group: 'colleges', name: 'College of Science', primary: '#a16207', secondary: '#fde047', icon: 'atom', pattern: 'hex' },
+    { key: 'tu-computer', group: 'colleges', name: 'College of Computer Science and Mathematics', primary: '#0e7490', secondary: '#67e8f9', icon: 'chip', pattern: 'grid' },
+    { key: 'tu-agriculture', group: 'colleges', name: 'College of Agriculture', primary: '#3f6212', secondary: '#facc15', icon: 'leaf', pattern: 'dots' },
+    { key: 'tu-edu-pure', group: 'colleges', name: 'College of Education for Pure Sciences', primary: '#0369a1', secondary: '#7dd3fc', icon: 'cap', pattern: 'hex' },
+    { key: 'tu-edu-human', group: 'colleges', name: 'College of Education for Humanities', primary: '#1d4ed8', secondary: '#bfdbfe', icon: 'book', pattern: 'tablet' },
+    { key: 'tu-edu-women', group: 'colleges', name: 'College of Education for Women', primary: '#be185d', secondary: '#fbcfe8', icon: 'book', pattern: 'dots' },
+    { key: 'tu-sports', group: 'colleges', name: 'College of Physical Education and Sport Sciences', primary: '#047857', secondary: '#6ee7b7', icon: 'trophy', pattern: 'grid' },
+    { key: 'tu-arts', group: 'colleges', name: 'College of Arts', primary: '#b91c1c', secondary: '#fecaca', icon: 'book', pattern: 'tablet' },
+    { key: 'tu-law', group: 'colleges', name: 'College of Law', primary: '#6b21a8', secondary: '#e9d5ff', icon: 'scale', pattern: 'tablet' },
+    { key: 'tu-politics', group: 'colleges', name: 'College of Political Science', primary: '#1e40af', secondary: '#fcd34d', icon: 'globe', pattern: 'dots' },
+    { key: 'tu-economics', group: 'colleges', name: 'College of Administration and Economics', primary: '#9a3412', secondary: '#fdba74', icon: 'chart', pattern: 'grid' },
+    { key: 'tu-islamic', group: 'colleges', name: 'College of Islamic Sciences', primary: '#166534', secondary: '#fde68a', icon: 'moon', pattern: 'star' },
+    { key: 'plain-clay', group: 'plain', name: 'Mesopotamian clay', primary: '#9a3412', secondary: '#fcd9b6', icon: 'tablet', pattern: 'tablet' },
+    { key: 'plain-night', group: 'plain', name: 'Night', primary: '#0f172a', secondary: '#38bdf8', icon: 'folder', pattern: 'star' },
+    { key: 'plain-archive', group: 'plain', name: 'Official archive', primary: '#334155', secondary: '#e2e8f0', icon: 'archive', pattern: 'grid' },
 ];
 
 export const COLOR_SWATCHES = [
