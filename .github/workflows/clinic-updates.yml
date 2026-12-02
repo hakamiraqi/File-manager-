@@ -1,0 +1,31 @@
+name: Clinic app update mirror (one-off)
+
+# Sets up the clinic app's update mirror on the AWS server through the existing sites, without
+# a second web server (2026-12-02, by request). Runs when ops/clinic-updates changes on the
+# thread branch, or by hand.
+on:
+  push:
+    branches: [claude/project-thread-wkzd9c]
+    paths: ['ops/clinic-updates/**', '.github/workflows/clinic-updates.yml']
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up SSH
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST || '16.16.76.126' }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/vps_key
+          chmod 600 ~/.ssh/vps_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Run on the server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST || '16.16.76.126' }}
+          VPS_USER: ${{ secrets.VPS_USER || 'ubuntu' }}
+        run: |
+          ssh -i ~/.ssh/vps_key "$VPS_USER@$VPS_HOST" "bash -s" < ops/clinic-updates/run.sh
