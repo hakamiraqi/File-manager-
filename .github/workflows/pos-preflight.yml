@@ -1,0 +1,27 @@
+name: POS server check (one-off)
+
+# Read-only look at the AWS server before the Nuqta POS site is added (2026-12-06, by request).
+on:
+  push:
+    branches: [claude/project-thread-eyl2gp]
+    paths: ['ops/pos-preflight/**', '.github/workflows/pos-preflight.yml']
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up SSH
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST || '16.16.76.126' }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/vps_key
+          chmod 600 ~/.ssh/vps_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Check the server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST || '16.16.76.126' }}
+          VPS_USER: ${{ secrets.VPS_USER || 'ubuntu' }}
+        run: ssh -i ~/.ssh/vps_key "$VPS_USER@$VPS_HOST" "bash -s" < ops/pos-preflight/run.sh
