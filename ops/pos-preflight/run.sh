@@ -10,3 +10,4 @@ echo "== caddy sites"; grep -E '^[a-z0-9:*.-]+.*\{' /home/ubuntu/headscale/Caddy
 echo "== dns"; getent hosts pos.azoclinic.duckdns.org || echo "pos.azoclinic.duckdns.org does not resolve"
 echo "== load"; uptime; nproc
 echo "== home"; ls /home/ubuntu
+echo "== sites after POS (2026-12-06)"; for s in pos files sis dental; do curl -s -o /dev/null -w "$s %{http_code}\n" "https://$s.azoclinic.duckdns.org/login"; done
