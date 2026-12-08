@@ -958,6 +958,8 @@ namespace FileNestPanel
                             mine = c.Contains("start.bat") || c.Contains("workers.ps1") || c.Contains("php-cgi");
                         }
                         if (mine && !tunnel && name == "cloudflared.exe") mine = false;
+                        // The Setup.exe uninstaller (unins000.exe) runs --stop from this folder: killing it would abort the uninstall.
+                        if (mine && name.StartsWith("unins")) mine = false;
                         if (mine) list.Add(Tuple.Create(pid, name));
                     }
                 }
