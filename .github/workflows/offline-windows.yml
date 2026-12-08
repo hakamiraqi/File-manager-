@@ -403,8 +403,52 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'The bundled PHP cannot make HTTPS calls (activation would fail).' }
           Start-Process -FilePath "$root\FileNest.exe" -ArgumentList '--stop' -Wait
 
-  publish:
+  installer:
+    # One Setup.exe (Inno Setup) around the checked package: installs into C:\Masmari with
+    # shortcuts and firewall rules. See offline/windows/installer/Masmari.iss.
     needs: smoke-test
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: offline/windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline
+      - name: Build Masmari-Offline-Setup.exe
+        shell: pwsh
+        run: |
+          Expand-Archive FileNestOffline-windows.zip -DestinationPath C:\
+          Remove-Item FileNestOffline-windows.zip
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup is not installed.' }
+          & $iscc /Q /DSrc=C:\FileNestOffline /DVer=${{ github.run_number }} /O"$PWD\out" offline\windows\installer\Masmari.iss
+          if ($LASTEXITCODE -ne 0) { throw 'ISCC failed.' }
+          Get-Item out\Masmari-Offline-Setup.exe | Format-Table Name, Length | Out-String | Write-Host
+      - name: Silent install and uninstall
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath out\Masmari-Offline-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DIR=C:\MasmariTest' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Setup exited with $($p.ExitCode)." }
+          foreach ($f in 'FileNest.exe','config.txt','version.txt','php\php.exe','mariadb\bin\mariadbd.exe','app\artisan') {
+            if (-not (Test-Path "C:\MasmariTest\$f")) { throw "$f was not installed." }
+          }
+          if (-not (Test-Path "$env:PUBLIC\Desktop\Masmari.lnk")) { Write-Host '::warning::No desktop shortcut.' }
+          & netsh advfirewall firewall show rule name="FileNest Web" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Firewall rule was not added.' }
+          $p = Start-Process -FilePath C:\MasmariTest\unins000.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Uninstall exited with $($p.ExitCode)." }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: out/Masmari-Offline-Setup.exe
+          compression-level: 0
+          retention-days: 14
+
+  publish:
+    needs: [smoke-test, installer]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
@@ -413,6 +457,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: offline
+      - uses: actions/download-artifact@v4
+        with:
+          name: setup
       - name: Upload to the VPS (/download)
         env:
           KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -429,6 +476,8 @@ jobs:
           f=FileNestOffline-$N.zip
           dir="$APP_DIR/public/downloads"
           vps "mkdir -p '$dir' && chmod 755 '$dir' && cat > '$dir/$f.tmp' && mv '$dir/$f.tmp' '$dir/$f' && chmod 644 '$dir/$f'" < FileNestOffline-windows.zip
+          # The installer keeps one fixed name, so its link never changes.
+          vps "cat > '$dir/Masmari-Offline-Setup.exe.tmp' && mv '$dir/Masmari-Offline-Setup.exe.tmp' '$dir/Masmari-Offline-Setup.exe' && chmod 644 '$dir/Masmari-Offline-Setup.exe'" < Masmari-Offline-Setup.exe
           # The VPS has python3 (no jq): merge the offline entry into releases.json.
           # The panels' update manifest: build, url, size and SHA-256 of the package.
           printf '{"build": %s, "url": "/downloads/%s", "size": %s, "sha256": "%s"}\n' $N $f $(stat -c %s FileNestOffline-windows.zip) $(sha256sum FileNestOffline-windows.zip | cut -d' ' -f1) > offline-latest.json
