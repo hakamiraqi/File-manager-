@@ -1,5 +1,5 @@
 ﻿; Masmari offline server: one Setup.exe around the offline folder (built by offline-windows.yml).
-; Compile: ISCC.exe /DSrc=C:\FileNestOffline /DVer=123 /O<out> Masmari.iss
+; Compile: ISCC.exe /DSrc=C:\FileNestOffline /DBuildNo=123 /O<out> Masmari.iss
 ; Installs into C:\Masmari (the panel keeps its data next to FileNest.exe, so the folder must be
 ; writable: Program Files is not), adds Start menu and desktop shortcuts and the firewall rules
 ; the panel's «السماح لأجهزة الشبكة» button would add. Reinstalling over it keeps the data and config.txt.
@@ -7,15 +7,15 @@
 #ifndef Src
   #define Src "C:\FileNestOffline"
 #endif
-#ifndef Ver
-  #define Ver "0"
+#ifndef BuildNo
+  #define BuildNo "0"
 #endif
 
 [Setup]
 AppId={{6F2B8A41-5C3E-4D7A-9B1F-4A8E2C9D7B35}
 AppName=Masmari Offline Server
-AppVerName=Masmari Offline Server (build {#Ver})
-AppVersion=1.0.{#Ver}
+AppVerName=Masmari Offline Server (build {#BuildNo})
+AppVersion=1.0.{#BuildNo}
 AppPublisher=Masmari
 DefaultDirName=C:\Masmari
 DisableProgramGroupPage=yes
