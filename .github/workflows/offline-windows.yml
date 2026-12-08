@@ -438,8 +438,12 @@ jobs:
           if (-not (Test-Path "$env:PUBLIC\Desktop\Masmari.lnk")) { Write-Host '::warning::No desktop shortcut.' }
           & netsh advfirewall firewall show rule name="FileNest Web" | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Firewall rule was not added.' }
-          $p = Start-Process -FilePath C:\MasmariTest\unins000.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "Uninstall exited with $($p.ExitCode)." }
+          # The uninstaller relaunches itself from a temp copy, so its exit code says little:
+          # wait for the files to go instead.
+          $p = Start-Process -FilePath C:\MasmariTest\unins000.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=C:\unins.log' -Wait -PassThru
+          Write-Host "Uninstaller exit code: $($p.ExitCode)"
+          for ($i = 0; $i -lt 30 -and (Test-Path C:\MasmariTest\FileNest.exe); $i++) { Start-Sleep -Seconds 5 }
+          if (Test-Path C:\MasmariTest\FileNest.exe) { Get-Content C:\unins.log -ErrorAction SilentlyContinue | Select-Object -Last 40; throw 'Uninstall did not remove FileNest.exe.' }
       - uses: actions/upload-artifact@v4
         with:
           name: setup
